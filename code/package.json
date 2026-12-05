@@ -1,0 +1,24 @@
+{
+  "name": "vissta",
+  "productName": "VISSTA",
+  "version": "0.2.0",
+  "description": "VISSTA visual spatial search assessment, local desktop prototype",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable",
+    "dist:zip": "electron-builder --win zip"
+  },
+  "build": {
+    "appId": "il.ac.hit.vissta",
+    "productName": "VISSTA",
+    "files": ["main.js", "preload.js", "app/**/*"],
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true },
+    "directories": { "output": "dist" }
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  }
+}

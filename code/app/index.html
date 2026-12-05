@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VISSTA Prototype</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'">
+<link href="fonts/rubik.css" rel="stylesheet">
+<style>
+/* VOICE work: a calm research instrument for clinicians, examiners and participants of every age
+   IDEA a lab test console: guided examiner flow on one side, a bare locked participant screen on the other
+   PICTURE the real search display; in reports, RT by load lines and the 8-zone screen map
+   COLOUR white ground, VISSTA blue bar, lime from the logo for the main action, fixed red/blue stimuli
+   TYPE Rubik for Hebrew and Latin
+   LAYOUT blue bar + tabs; the assessment is a 3-step wizard; stacks under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1821);--panel:light-dark(#f2f6f9,#142330);--line:light-dark(#d3dee7,#27394a);--ink:light-dark(#10202c,#e7eff5);--mute:light-dark(#4d6273,#9fb3c3);--blue:light-dark(#0b65a8,#5aaeea);--bar:#0a5791;--lime:#8cc63f;--limeink:#15300a;--ok:light-dark(#2d7a1c,#8fd46d);--warn:light-dark(#9a5500,#f2b65c);--bad:light-dark(#b3261e,#ff8a80);--orange:light-dark(#c96f0a,#f0a24a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.1;letter-spacing:-.01em;margin:0}
+[hidden]{display:none!important}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--blue)}.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible,.pick:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:var(--lime);border-color:var(--lime);color:var(--limeink)}.go:hover{border-color:var(--limeink)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.mute{color:var(--mute)}.small{font-size:14px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media print{:root{color-scheme:light}html,body{background:#fff!important}.toast,.modal{display:none!important}.scroll{overflow:visible!important}.top,.tabs,.btn,#behForm .row,.navrow{display:none!important}body{background:#fff}.panel,.kpi{break-inside:avoid}main{max-width:none;padding:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--bar);color:#fff;display:flex;align-items:center;gap:14px;padding:10px max(3vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;margin-inline-end:auto}
+.word{font-weight:700;font-size:26px;letter-spacing:.01em;direction:ltr;unicode-bidi:isolate}.word b{color:var(--lime);font-weight:700}
+.top .sub{font-size:13px;opacity:.85}
+.top .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);min-height:38px;padding:0 12px}
+.who{font-size:14px;opacity:.95}
+.tabs{display:flex;gap:4px;padding:0 max(3vw,16px);border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg)}
+.tab{flex:none;border:0;background:none;padding:14px 14px 12px;cursor:pointer;color:var(--mute);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--lime)}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(3vw,16px) 60px}
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.head h1{font-size:clamp(28px,3.4vw,40px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h3{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.grid2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.stack3{display:grid;gap:20px;align-content:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.1}.kpi span{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mute);font-weight:500}td.r,th.r{text-align:end}
+tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.scroll{overflow-x:auto}
+label.f{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=number],input[type=password],input[type=date],select,textarea{font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+textarea{padding:10px 12px;min-height:90px;resize:vertical}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cb{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}.cb input{width:20px;height:20px;flex:none}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.steps span{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-size:15px}
+.steps span b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--ink);font-size:14px}
+.steps span.on{color:var(--ink);border-color:var(--lime)}.steps span.on b{background:var(--lime);color:var(--limeink)}
+.steps span.done b{background:var(--blue);color:#fff}
+.pick{display:block;width:100%;text-align:start;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:16px;cursor:pointer}
+.pick[aria-pressed=true]{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 10%,var(--bg))}
+.pick h3{margin-bottom:6px}
+.navrow{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.lock{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.banner{border:1px solid var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--bg));border-radius:12px;padding:12px 16px;margin-bottom:18px}
+dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0}dl.kv dt{color:var(--mute);font-size:14px}dl.kv dd{margin:0}
+@media(max-width:860px){.grid2,.grid2e,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.top .sub{display:none}}
+</style>
+<div id="app" hidden>
+<header class="top">
+  <div class="brand"><span class="word">V<b>isst</b>A</span><span class="sub" data-t="appSub"></span></div>
+  <span class="who" id="who"></span>
+  <button class="btn" id="langBtn" type="button">English</button>
+  <button class="btn" id="lockBtn" type="button" data-t="lock"></button>
+</header>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+<main id="view"></main>
+</div>
+
+<style>
+.login{min-height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bar);color:#fff}
+.login .art{position:relative;min-height:300px;overflow:hidden;display:grid;place-items:center}
+.login .art svg{position:absolute;inset:0;width:100%;height:100%}
+.login .logo{position:relative;text-align:center;background:var(--bar);padding:18px 34px;border-radius:20px}
+.login .logo .word{font-size:clamp(64px,11vw,132px);line-height:1}
+.login .logo div:last-child{font-size:clamp(16px,2vw,22px);letter-spacing:.08em;direction:ltr}
+.login form{background:var(--bg);color:var(--ink);display:flex;gap:14px;align-items:end;flex-wrap:wrap;justify-content:center;padding:22px max(4vw,16px)}
+.login form label{width:min(260px,100%)}
+.err{color:var(--bad);min-height:1.2em;margin:0;width:100%;text-align:center;font-size:14px}
+</style>
+<div id="login" class="login" hidden>
+  <div class="art"><svg id="loginArt" aria-hidden="true"></svg><div class="logo"><div class="word">V<b>isst</b>A</div><div>VIsual Spatial Search TAsk</div></div></div>
+  <form id="loginForm">
+    <label class="f"><span data-t="examiner"></span><select id="opSel"></select></label>
+    <label class="f"><span data-t="pin"></span><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" value="1234"></label>
+    <button class="btn go" type="submit" data-t="next" style="min-width:160px"></button>
+    <button class="btn" id="langBtn2" type="button">English</button>
+    <p class="err" id="loginErr"></p>
+    <p class="note" style="width:100%;text-align:center;margin:0" data-t="demoPins"></p>
+  </form>
+</div>
+
+<style>
+.run{position:fixed;inset:0;z-index:50;background:#e8ecef;user-select:none;-webkit-user-select:none;cursor:none;display:grid;place-items:center}
+.run.cursor{cursor:default}
+.fieldbox{position:relative;background:#f7f8f9;box-shadow:0 0 0 1px #d0d7dd}
+.fieldbox>svg{position:absolute;inset:0;width:100%;height:100%}
+.pmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:6%;color:#10202c;background:#f7f8f9}
+.pmsg .in{max-width:900px;display:grid;gap:22px;justify-items:center}
+.pmsg h2{font-size:clamp(26px,3.6vw,46px);line-height:1.2}
+.pmsg p{font-size:clamp(18px,2.2vw,26px);margin:0;line-height:1.45}
+.keys{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.key{display:grid;justify-items:center;gap:8px;font-size:clamp(16px,1.8vw,22px)}
+.key i{display:grid;place-items:center;width:84px;height:84px;border-radius:14px;border:3px solid #24323d;font-style:normal;font-size:44px;background:#fff}
+.key.hit i{background:var(--lime)}
+.exam{position:absolute;bottom:10px;inset-inline:0;text-align:center;font-size:13px;color:#8a98a4}
+.remind{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff3cd;color:#5c4400;border-radius:99px;padding:8px 20px;font-size:18px;z-index:2}
+.pfb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px}
+</style>
+<div id="run" class="run" hidden>
+  <div class="fieldbox" id="fieldbox"><svg id="field"></svg><div class="pmsg" id="pmsg" hidden></div><div class="remind" id="remind" hidden></div></div>
+  <div class="exam" id="exam"></div>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,20,30,.45);display:grid;place-items:center;padding:16px}
+.modal .card{background:var(--bg);border-radius:16px;padding:24px;max-width:680px;width:100%;display:grid;gap:14px}
+.modal textarea{min-height:240px;font:13px/1.4 Consolas,monospace}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:70;font-size:15px}
+</style>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='vissta.proto.v2',SW='0.2.0';
+const DESK=window.vissta||null; /* present when running as the desktop app */
+
+/* ================= UI language (instruction texts are separate, below) ================= */
+const L={en:{assess:'New assessment',participants:'Participants',results:'Results',system:'System',appSub:'Visual Spatial Search Task',examiner:'Examiner',pin:'PIN',next:'Next',back:'Back',lock:'Lock',demoPins:'Prototype sample examiners: Dr. Admin PIN 1234, Examiner PIN 0000',wrongPin:'Wrong PIN',
+s1:'Participant',s2:'Test',s3:'Settings and checks',chooseP:'Choose an existing participant',newP:'New participant',searchId:'Search by participant ID',selected:'Selected',none:'None',noName:'No names or ID numbers are stored. The participant ID links all sessions of the same person.',
+pid:'Participant ID',dob:'Date of birth',age:'Age',gender:'Gender',group:'Group',diag:'Clinical diagnosis',comments:'Comments',female:'Female',male:'Male',other:'Other',control:'Control',clinical:'Clinical',
+d_none:'No diagnosis',d_adhd:'ADHD',d_stroke:'Stroke',d_tbi:'Traumatic brain injury',d_cog:'Cognitive decline',d_other:'Other',diagOther:'Diagnosis, other',saveP:'Save participant',required:'Required',idTaken:'This ID already exists',sessionsN:'sessions',
+protocol:'Protocol',tasks:'Tasks in this session',t_fc:'Feature, then Conjunction',t_cf:'Conjunction, then Feature',t_f:'Feature only',t_c:'Conjunction only',locked:'Locked by protocol',loads:'Load levels (items on screen)',trialsTask:'Trials per task',blocks:'Structure',blocks3:'3 blocks of 64, break between blocks',blocks1:'Continuous, no breaks',fixation:'Fixation',timeout:'Response time limit',presence:'Target present : absent',zones:'Screen zones',maxRun:'Max same in a row',keysL:'Response keys',keyMap:'Right arrow = target present, Left arrow = absent',practiceL:'Practice',practiceV:'10 trials, visual feedback, one repeat if under 70%',estTime:'Estimated time',min:'min',
+instrLang:'Instruction language',instrVer:'Instruction version',adult:'Adults',child:'Children',notAvail:'approved text not supplied yet',preview:'Instruction preview',draftText:'Draft wording. The research team will supply the approved text.',
+sesDetails:'Session details',date:'Date',testNo:'Test number',ageAt:'Age at test',sesNote:'Examiner note',checks:'Pre-run checks',quiet:'Quiet mode is on: notifications and sounds from other apps are off',examKeys:'Examiner keys',k5:'5 (top row): continue instruction screens',kq:'Ctrl+Q: stop the session',ks:'Ctrl+S: continue after a break',start:'Start assessment',
+cScreen:'Screen resolution',cHz:'Refresh rate',cTimer:'Timer resolution',cStim:'Stimuli loaded',cStore:'Encrypted storage',cFs:'Full screen',
+recovered:'A session was interrupted unexpectedly. It was saved as incomplete and was not continued.',
+status:'Status',completed:'Completed',incomplete:'Incomplete',aborted:'Aborted',trials:'Trials',accuracy:'Accuracy',correct:'Correct',errors:'Errors',noResp:'No response',misses:'Misses',fas:'False alarms',meanRt:'Mean RT',medRt:'Median RT',rtCorrect:'RT correct',rtError:'RT error',allSessions:'All sessions',noSessions:'No sessions yet',
+byType:'By search type',byLoad:'By load',byPresence:'By target presence',byZone:'By target zone (target-present trials, both search types)',combined:'Combined: search type × load × target presence',rtByLoad:'Mean RT of correct responses by load',
+feature:'Feature',conjunction:'Conjunction',present:'Present',absent:'Absent',type:'Type',load:'Load',zone:'Zone',
+copyCsv:'Copy trials CSV',copySum:'Copy summary CSV',copied:'Copied',copyFail:'Copying was blocked here. Select the text and copy it.',exportNote:'The desktop app will also save Excel and PDF files. This web prototype copies CSV.',
+qc:'Quality control',practiceAcc:'Practice accuracy',attempts:'attempts',focusLost:'Focus lost',resizes:'Window resized',dropped:'Dropped frames',antic:'Responses under 150 ms',device:'Device',software:'Software',seq:'Trial sequence',
+behav:'Examiner observations',behavNote:'Proposed list, to be agreed with the research team.',b1:'Instructions had to be repeated',b2:'Difficulty understanding the task',b3:'Unusual distractibility',b4:'Fatigue',b5:'Unplanned break',b6:'Needed encouragement',b7:'Noticeable strategy',b8:'Motor difficulty pressing keys',b9:'Unusual event during the session',saveNotes:'Save notes',saved:'Saved',
+normsNote:'No norm comparison is shown until an approved norms file is supplied.',sample:'Sample data generated for this prototype.',noInterp:'Quantitative results only. The system gives no diagnostic interpretation.',
+how:'How the system runs',flow:'One session, start to finish',modules:'Three modules, three students',owner:'Owner',protoFile:'Protocol file (proposed format)',manifest:'Stimulus manifest',openQ:'Open decisions and the prototype default',copyJson:'Copy JSON',legacy:'Legacy check: old reported results vs recomputed',legacyNote:'From the old Sequence_1.csv, assuming the number at the end of each file name is the distractor count.',reported:'Reported',recomputed:'Recomputed',overall:'Overall',audit:'Audit log',distractors:'distractors',
+st1:'Examiner signs in',st2:'Participant',st3:'Protocol and tasks',st4:'Language, checks, quiet mode',st5:'Instructions, key check, practice',st6:'192 trials per task, saved one by one',st7:'Report and CSV export',
+mA:'Assessment engine',mAd:'Pseudo-randomization, stimulus drawing, timing, keys, practice, blocks, QC events',mB:'Data, security and scoring',mBd:'Encrypted storage, participant IDs, sessions and trials, scoring, CSV, audit log',mC:'Examiner app and deployment',mCd:'Guided flow, report screens, languages, pre-run checks, installer',
+o1:'Screen standard',o1d:'Stimuli are drawn in a fixed 16:9 field scaled to the screen; resolution and size are saved with each session.',o2:'Participant ID scheme',o2d:'Site code plus a running number (ONO-0001), editable. The last-4-ID-digits idea is not used.',o3:'Minimum valid RT',o3d:'Responses under 150 ms are kept but flagged as anticipatory. Not excluded.',o4:'Behaviour form',o4d:'Checklist plus free note, linked to the session ID.',o5:'Architecture',o5d:'Local-first app; cloud sync later. The assessment never depends on a network.',
+reportT:'Session report',saveCsv:'Save trials CSV',saveSum:'Save summary CSV',savePdf:'Save PDF report',exportNoteD:'Files are saved to Documents\\VISSTA by default. CSV files open in Excel.',openData:'Open data folder',openExp:'Open exports folder',participant:'Participant',examinerL:'Examiner'},
+he:{assess:'הערכה חדשה',participants:'נבדקים',results:'תוצאות',system:'מערכת',appSub:'משימת חיפוש מרחבי חזותי',examiner:'בודק/ת',pin:'קוד PIN',next:'הבא',back:'חזרה',lock:'נעילה',demoPins:'בודקים לדוגמה באב-הטיפוס: Dr. Admin קוד 1234, Examiner קוד 0000',wrongPin:'קוד שגוי',
+s1:'נבדק',s2:'מבחן',s3:'הגדרות ובדיקות',chooseP:'בחירת נבדק קיים',newP:'נבדק חדש',searchId:'חיפוש לפי מזהה נבדק',selected:'נבחר',none:'לא נבחר',noName:'לא נשמרים שמות או מספרי תעודת זהות. מזהה הנבדק מקשר בין כל המפגשים של אותו אדם.',
+pid:'מזהה נבדק',dob:'תאריך לידה',age:'גיל',gender:'מגדר',group:'קבוצה',diag:'אבחנה קלינית',comments:'הערות',female:'נקבה',male:'זכר',other:'אחר',control:'ביקורת',clinical:'קלינית',
+d_none:'ללא אבחנה',d_adhd:'הפרעת קשב (ADHD)',d_stroke:'שבץ',d_tbi:'פגיעת ראש טראומטית',d_cog:'ירידה קוגניטיבית',d_other:'אחר',diagOther:'אבחנה, אחר',saveP:'שמירת נבדק',required:'שדה חובה',idTaken:'המזהה הזה כבר קיים',sessionsN:'מפגשים',
+protocol:'פרוטוקול',tasks:'מטלות במפגש',t_fc:'Feature ואחריו Conjunction',t_cf:'Conjunction ואחריו Feature',t_f:'Feature בלבד',t_c:'Conjunction בלבד',locked:'נעול לפי הפרוטוקול',loads:'רמות עומס (פריטים במסך)',trialsTask:'ניסיונות לכל מטלה',blocks:'מבנה',blocks3:'3 בלוקים של 64, הפסקה בין בלוקים',blocks1:'ברצף, ללא הפסקות',fixation:'פיקסציה',timeout:'זמן תגובה מרבי',presence:'יחס מטרה קיימת : לא קיימת',zones:'אזורים במסך',maxRun:'מקסימום רצף זהה',keysL:'מקשי תגובה',keyMap:'חץ ימינה = יש מטרה, חץ שמאלה = אין מטרה',practiceL:'תרגול',practiceV:'10 ניסיונות, פידבק חזותי, חזרה אחת אם מתחת ל-70%',estTime:'זמן משוער',min:'דק׳',
+instrLang:'שפת ההוראות',instrVer:'גרסת ההוראות',adult:'מבוגרים',child:'ילדים',notAvail:'נוסח מאושר טרם סופק',preview:'תצוגה מקדימה של ההוראות',draftText:'נוסח טיוטה. צוות המחקר יספק את הנוסח המאושר.',
+sesDetails:'פרטי המפגש',date:'תאריך',testNo:'מספר בדיקה',ageAt:'גיל בבדיקה',sesNote:'הערת בודק/ת',checks:'בדיקות לפני הרצה',quiet:'מצב שקט מופעל: התראות וצלילים של אפליקציות אחרות כבויים',examKeys:'מקשי הבודק/ת',k5:'5 (בשורה העליונה): מעבר בין מסכי ההוראות',kq:'Ctrl+Q: עצירת המפגש',ks:'Ctrl+S: המשך אחרי הפסקה',start:'התחלת ההערכה',
+cScreen:'רזולוציית מסך',cHz:'קצב רענון',cTimer:'רזולוציית שעון',cStim:'גירויים נטענו',cStore:'אחסון מוצפן',cFs:'מסך מלא',
+recovered:'מפגש הופסק באופן לא צפוי. הוא נשמר כלא הושלם ולא הומשך.',
+status:'סטטוס',completed:'הושלם',incomplete:'לא הושלם',aborted:'הופסק',trials:'ניסיונות',accuracy:'דיוק',correct:'נכון',errors:'שגיאות',noResp:'ללא תגובה',misses:'החמצות',fas:'תגובות שווא',meanRt:'זמן תגובה ממוצע',medRt:'זמן תגובה חציוני',rtCorrect:'זמן תגובה, נכון',rtError:'זמן תגובה, שגוי',allSessions:'כל המפגשים',noSessions:'אין עדיין מפגשים',
+byType:'לפי סוג חיפוש',byLoad:'לפי עומס',byPresence:'לפי נוכחות מטרה',byZone:'לפי אזור המטרה (ניסיונות עם מטרה, שני סוגי החיפוש)',combined:'פילוח משולב: סוג חיפוש × עומס × נוכחות מטרה',rtByLoad:'זמן תגובה ממוצע בתשובות נכונות לפי עומס',
+feature:'Feature',conjunction:'Conjunction',present:'קיימת',absent:'לא קיימת',type:'סוג',load:'עומס',zone:'אזור',
+copyCsv:'העתקת CSV של ניסיונות',copySum:'העתקת CSV של סיכום',copied:'הועתק',copyFail:'ההעתקה נחסמה כאן. סמנו את הטקסט והעתיקו.',exportNote:'אפליקציית המחשב תשמור גם קובצי Excel ו-PDF. אב-הטיפוס הזה מעתיק CSV.',
+qc:'בקרת איכות',practiceAcc:'דיוק בתרגול',attempts:'ניסיונות תרגול',focusLost:'אובדן פוקוס',resizes:'שינוי גודל חלון',dropped:'פריימים שאבדו',antic:'תגובות מתחת ל-150 ms',device:'מכשיר',software:'תוכנה',seq:'רצף ניסיונות',
+behav:'תצפיות הבודק/ת',behavNote:'רשימה מוצעת, לתיאום עם צוות המחקר.',b1:'היה צורך לחזור על ההוראות',b2:'קושי בהבנת המשימה',b3:'מוסחות חריגה',b4:'עייפות',b5:'הפסקה לא מתוכננת',b6:'צורך בעידוד',b7:'שימוש באסטרטגיה בולטת',b8:'קושי מוטורי בלחיצה על המקשים',b9:'אירוע חריג במהלך המפגש',saveNotes:'שמירת הערות',saved:'נשמר',
+normsNote:'השוואה לנורמות לא מוצגת עד שיסופק קובץ נורמות מאושר.',sample:'נתונים לדוגמה שנוצרו עבור אב-הטיפוס.',noInterp:'תוצאות כמותיות בלבד. המערכת לא נותנת פרשנות אבחונית.',
+how:'איך המערכת רצה',flow:'מפגש אחד, מתחילתו ועד סופו',modules:'שלושה מודולים, שלושה סטודנטים',owner:'אחראי',protoFile:'קובץ פרוטוקול (מבנה מוצע)',manifest:'קובץ manifest של הגירויים',openQ:'החלטות פתוחות וברירת המחדל באב-הטיפוס',copyJson:'העתקת JSON',legacy:'בדיקת המערכת הישנה: תוצאות שדווחו מול חישוב מחדש',legacyNote:'מתוך Sequence_1.csv הישן, בהנחה שהמספר בסוף שם הקובץ הוא מספר המסיחים.',reported:'דווח',recomputed:'חושב מחדש',overall:'סה"כ',audit:'יומן ביקורת',distractors:'מסיחים',
+st1:'כניסת בודק/ת',st2:'נבדק',st3:'פרוטוקול ומטלות',st4:'שפה, בדיקות, מצב שקט',st5:'הוראות, זיהוי מקשים, תרגול',st6:'192 ניסיונות לכל מטלה, כל אחד נשמר מיד',st7:'דוח וייצוא CSV',
+mA:'מנוע ההערכה',mAd:'פסאודו-רנדומיזציה, ציור גירויים, תזמון, מקשים, תרגול, בלוקים, אירועי בקרה',mB:'נתונים, אבטחה וחישוב',mBd:'אחסון מוצפן, מזהי נבדקים, מפגשים וניסיונות, חישוב, CSV, יומן ביקורת',mC:'אפליקציית הבודק והתקנה',mCd:'תהליך מודרך, מסכי דוח, שפות, בדיקות לפני הרצה, התקנה',
+o1:'סטנדרט תצוגה',o1d:'הגירויים מצוירים בשדה 16:9 קבוע שמותאם למסך; הרזולוציה והגודל נשמרים עם כל מפגש.',o2:'שיטת מזהה הנבדק',o2d:'קוד אתר ומספר רץ (ONO-0001), ניתן לעריכה. לא נעשה שימוש ב-4 ספרות של ת.ז.',o3:'זמן תגובה מינימלי תקף',o3d:'תגובות מתחת ל-150 ms נשמרות ומסומנות כתגובות מקדימות. הן לא מוחרגות.',o4:'טופס תיעוד התנהגותי',o4d:'רשימת סימון והערה חופשית, מקושרות למזהה המפגש.',o5:'ארכיטקטורה',o5d:'אפליקציה מקומית קודם, סנכרון לענן בהמשך. ההערכה לעולם לא תלויה ברשת.',
+reportT:'דוח מפגש',saveCsv:'שמירת CSV של ניסיונות',saveSum:'שמירת CSV של סיכום',savePdf:'שמירת דוח PDF',exportNoteD:'הקבצים נשמרים כברירת מחדל בתיקייה Documents\\VISSTA. קובצי CSV נפתחים ב-Excel.',openData:'פתיחת תיקיית הנתונים',openExp:'פתיחת תיקיית הייצוא',participant:'נבדק',examinerL:'בודק/ת'}};
+let lang='he';try{lang=localStorage.getItem('vissta.lang')||'he'}catch(e){}
+const t=k=>(L[lang]&&L[lang][k])||L.en[k]||k;
+
+/* ================= protocol, stimuli, participant-facing texts: data, not code ================= */
+const COMMON={fixation_ms:300,timeout_ms:{feature:3000,conjunction:4500},repetitions:3,zones:8,target_present_ratio:.5,max_same_in_a_row:3,keys:{present:'ArrowRight',absent:'ArrowLeft'},examiner_keys:{next:'Digit5',abort:'Ctrl+Q',resume:'Ctrl+S'},practice:{trials:10,pass_pct:70,max_repeats:1,feedback:'visual'},anticipatory_ms:150};
+const PROTOCOLS=[{protocol_id:'attention',protocol_version:'1.0.0',name:{en:'Attention (ADHD) protocol',he:'פרוטוקול הפרעת קשב'},loads:[4,8,16,32],blocks:3,block_size:64,...COMMON},
+{protocol_id:'acquired_injury',protocol_version:'1.0.0',name:{en:'Acquired brain injury protocol',he:'פרוטוקול פגיעות נרכשות'},loads:[4,8,12,24],blocks:1,block_size:192,...COMMON}];
+const PR=Object.fromEntries(PROTOCOLS.map(p=>[p.protocol_id,p]));
+const STIM={stimulus_set:'basic_shapes',version:'1.0.0',items:[{stimulus_id:'red_circle',asset_path:'assets/red_circle.svg',visual_features:{color:'red',shape:'circle'},eligible_roles:['target']},{stimulus_id:'blue_circle',asset_path:'assets/blue_circle.svg',visual_features:{color:'blue',shape:'circle'},eligible_roles:['distractor']},{stimulus_id:'red_square',asset_path:'assets/red_square.svg',visual_features:{color:'red',shape:'square'},eligible_roles:['distractor']}],
+tasks:{feature:{target:'red_circle',distractors:['blue_circle']},conjunction:{target:'red_circle',distractors:['blue_circle','red_square']}}};
+const DRAWS={red_circle:['c','#d8312b'],blue_circle:['c','#2462c9'],red_square:['s','#d8312b']};
+const IT={ /* participant instruction texts: drafts until the research team supplies approved wording */
+he:{dir:'rtl',adult:{main:'בכל מסך חפשו את העיגול האדום.',how:'אם הוא מופיע, לחצו על החץ ימינה. אם הוא לא מופיע, לחצו על החץ שמאלה. ענו מהר ככל האפשר, אבל בדייקנות.'},child:{main:'חפשו את העיגול האדום!',how:'רואים אותו? לחצו על החץ ימינה. לא רואים? לחצו על החץ שמאלה. נסו להיות מהירים וגם מדויקים!'},
+ feature:'הצורות האחרות הן עיגולים כחולים.',conjunction:'הצורות האחרות הן עיגולים כחולים וריבועים אדומים.',yes:'יש עיגול אדום',no:'אין עיגול אדום',pressR:'לחצו על החץ ימינה',pressL:'לחצו על החץ שמאלה',keyCheck:'בואו נכיר את המקשים',practice:'תרגול',ready:'מתחילים!',readySub:'מעכשיו לא יהיה משוב. ענו מהר ובדייקנות.',brk:'הפסקה',brkSub:'אפשר לנוח קצת.',thanks:'תודה רבה!',arrowsOnly:'יש להשתמש רק במקשי החיצים',
+ ex5:'בודק/ת: מקש 5 להמשך',exS:'בודק/ת: Ctrl+S להמשך',exR:'בודק/ת: R לתרגול חוזר, 5 להמשך',exQ:'בודק/ת: Ctrl+Q שוב לסיום המפגש, 5 לחזרה (המסך יוצג שוב)',paused:'המפגש נעצר',pAcc:'דיוק בתרגול'},
+en:{dir:'ltr',adult:{main:'On each screen, look for the red circle.',how:'If it is there, press the RIGHT arrow. If it is not there, press the LEFT arrow. Answer as quickly and accurately as you can.'},child:{main:'Look for the red circle!',how:'Can you see it? Press the RIGHT arrow. Not there? Press the LEFT arrow. Be quick and careful!'},
+ feature:'The other shapes are blue circles.',conjunction:'The other shapes are blue circles and red squares.',yes:'Red circle is there',no:'No red circle',pressR:'Press the RIGHT arrow',pressL:'Press the LEFT arrow',keyCheck:'Let\'s find the keys',practice:'Practice',ready:'Let\'s begin!',readySub:'From now on there is no feedback. Answer quickly and accurately.',brk:'Break',brkSub:'You can rest for a moment.',thanks:'Thank you!',arrowsOnly:'Please use only the arrow keys',
+ ex5:'Examiner: press 5 to continue',exS:'Examiner: Ctrl+S to continue',exR:'Examiner: R to repeat practice, 5 to continue',exQ:'Examiner: Ctrl+Q again to end the session, 5 to go back (the screen repeats)',paused:'Session stopped',pAcc:'Practice accuracy'}};
+const INSTR_LANGS=[['he','עברית'],['en','English'],['ar','العربية'],['ru','Русский']];
+
+/* ================= pseudo-randomization ================= */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let q=Math.imul(a^a>>>15,1|a);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const C16=16,R8=8;
+function layout(r,type,load,tp,zone){
+  const cells=[];for(let y=0;y<R8;y++)for(let x=0;x<C16;x++)cells.push([x,y]);
+  const zOf=([x,y])=>(y<4?0:4)+Math.floor(x/4)+1;let tc=null;
+  if(tp){const zc=cells.filter(c=>zOf(c)===zone);tc=zc[Math.floor(r()*zc.length)]}
+  const rest=shuffle(cells.filter(c=>c!==tc),r),pos=([x,y])=>[+((x+.5+(r()-.5)*.4)/C16).toFixed(4),+((y+.5+(r()-.5)*.4)/R8).toFixed(4)];
+  const items=[];if(tp){const [x,y]=pos(tc);items.push({id:'red_circle',x,y})}
+  const nd=tp?load-1:load,ds=STIM.tasks[type].distractors,start=Math.floor(r()*ds.length);
+  rest.slice(0,nd).forEach((c,k)=>{const [x,y]=pos(c);items.push({id:ds[(k+start)%ds.length],x,y})});
+  return items;
+}
+function fits(seq,c,mx){const n=seq.length;if(n<mx)return true;let a=true,b=true;for(let i=n-mx;i<n;i++){if(seq[i].tp!==c.tp)a=false;if(seq[i].load!==c.load)b=false}return!a&&!b}
+function buildSequence(p,type,seed){
+  const r=rng(seed),pool=[];
+  for(let k=0;k<p.repetitions;k++)for(const load of p.loads)for(const tp of[true,false])for(let z=1;z<=p.zones;z++)pool.push({load,tp,z});
+  let seq=null;
+  for(let at=0;at<400&&!seq;at++){const rest=shuffle(pool.slice(),r),out=[];while(rest.length){const ok=[];for(let i=0;i<rest.length;i++)if(fits(out,rest[i],p.max_same_in_a_row))ok.push(i);if(!ok.length)break;out.push(rest.splice(ok[Math.floor(r()*ok.length)],1)[0])}if(!rest.length)seq=out}
+  if(!seq)throw new Error('sequence constraints could not be met');
+  return seq.map((c,i)=>({type,block_id:p.blocks>1?Math.floor(i/p.block_size)+1:1,load:c.load,tp:c.tp,zone:c.tp?c.z:null,items:layout(r,type,c.load,c.tp,c.z)}));
+}
+function practiceSet(p,type,seed){const r=rng(seed),out=[];for(let i=0;i<p.practice.trials;i++){const tp=i%2===0,load=p.loads[Math.floor(r()*2)],z=1+Math.floor(r()*8);out.push({type,block_id:0,load,tp,zone:tp?z:null,items:layout(r,type,load,tp,z)})}return shuffle(out,r)}
+
+/* ================= scoring (pure functions) ================= */
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+function stats(a){const n=a.length,c=a.filter(x=>x.error_type==='correct'),e=a.filter(x=>x.error_type==='miss'||x.error_type==='false_alarm'),nr=n-c.length-e.length;
+  return{n,pc:n?100*c.length/n:null,pe:n?100*e.length/n:null,pn:n?100*nr/n:null,misses:a.filter(x=>x.error_type==='miss').length,fas:a.filter(x=>x.error_type==='false_alarm').length,
+  mc:mean(c.map(x=>x.rt_ms)),dc:median(c.map(x=>x.rt_ms)),me:mean(e.map(x=>x.rt_ms)),de:median(e.map(x=>x.rt_ms))}}
+function score(trials){
+  const T=trials.filter(x=>x.block_id>0&&x.trial_end_reason!=='session_abort'),types=['feature','conjunction'].filter(ty=>T.some(x=>x.search_type===ty)),loads=[...new Set(T.map(x=>x.load_level))].sort((a,b)=>a-b);
+  const f=fn=>stats(T.filter(fn));
+  return{T,types,loads,all:stats(T),byType:types.map(ty=>[ty,f(x=>x.search_type===ty)]),byLoad:types.flatMap(ty=>loads.map(l=>[ty,l,f(x=>x.search_type===ty&&x.load_level===l)])),
+  byPres:[true,false].map(p=>[p,f(x=>x.target_present===p)]),byZone:Array.from({length:8},(_,i)=>f(x=>x.target_present&&x.target_location===i+1)),
+  comb:types.flatMap(ty=>loads.flatMap(l=>[true,false].map(p=>[ty,l,p,f(x=>x.search_type===ty&&x.load_level===l&&x.target_present===p)])))};
+}
+const ms=v=>v==null?'–':'⁦'+Math.round(v)+' ms⁩';const pc=v=>v==null?'–':'⁦'+Math.round(v)+'%⁩';
+
+/* ================= encrypted vault ================= */
+const S={db:null,key:null,vault:null,op:null,mem:false,tab:'assess',sel:null,checks:null,last:Date.now(),running:false,q:'',wz:null,recovered:0,hz:60};
+const te=new TextEncoder(),td=new TextDecoder(),hasCrypto=!!(window.crypto&&crypto.subtle);
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function kek(pin,salt){const b=await crypto.subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey'])}
+async function wrapFor(key,pin){const salt=rnd(16),iv=rnd(12);const w=await crypto.subtle.wrapKey('raw',key,await kek(pin,salt),{name:'AES-GCM',iv});return{salt:b64(salt),iv:b64(iv),wk:b64(new Uint8Array(w))}}
+async function readVault(){if(DESK){try{const v=await DESK.readVault();return v?JSON.parse(v):null}catch(e){console.error(e);return null}}try{const v=localStorage.getItem(K);return v?JSON.parse(v):null}catch(e){S.mem=true;return null}}
+async function writeVault(){if(DESK){try{await DESK.writeVault(JSON.stringify(S.vault))}catch(e){S.mem=true;console.error(e)}return}try{localStorage.setItem(K,JSON.stringify(S.vault))}catch(e){S.mem=true}}
+let chain=Promise.resolve();
+function save(){chain=chain.then(async()=>{if(!S.db)return;if(!S.key){S.plainDb=S.db;return}const iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},S.key,te.encode(JSON.stringify(S.db)));S.vault.iv=b64(iv);S.vault.ct=b64(new Uint8Array(ct));await writeVault()}).catch(e=>console.error(e));return chain}
+const OPS=[{id:'admin',name:'Dr. Admin',role:'admin',pin:'1234'},{id:'exam1',name:'Examiner',role:'examiner',pin:'0000'}];
+async function createVault(){const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);S.vault={v:2,ops:[]};for(const o of OPS)S.vault.ops.push({id:o.id,name:o.name,role:o.role,...await wrapFor(key,o.pin)});S.key=key;S.db=seed();await save();S.key=null;S.db=null}
+async function unlock(id,pin){
+  if(!hasCrypto){const o=OPS.find(x=>x.id===id);if(o.pin!==pin)throw 0;S.db=S.plainDb||(S.plainDb=seed());S.op=o;return}
+  const o=S.vault.ops.find(x=>x.id===id),k=await kek(pin,ub(o.salt));
+  const key=await crypto.subtle.unwrapKey('raw',ub(o.wk),k,{name:'AES-GCM',iv:ub(o.iv)},{name:'AES-GCM'},true,['encrypt','decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(S.vault.iv)},key,ub(S.vault.ct));S.key=key;S.db=JSON.parse(td.decode(pt));S.op=o;
+}
+function log(a,d){S.db.audit.unshift({t:Date.now(),who:S.op?S.op.id:'system',a,d:d||''});S.db.audit.length=Math.min(S.db.audit.length,500)}
+
+/* ================= trial record (spec section 9.3) ================= */
+function record(tr,i,resp,rt,reason,qc){
+  const meaning=resp==='ArrowRight'?'target_present':resp==='ArrowLeft'?'target_absent':null,corr=meaning?(meaning==='target_present')===tr.tp:null;
+  const et=!meaning?'no_response':corr?'correct':tr.tp?'miss':'false_alarm';
+  return{trial_index:i+1,block_id:tr.block_id,search_type:tr.type,target_present:tr.tp,load_level:tr.load,fixation_duration_ms:COMMON.fixation_ms,distractor_count:tr.tp?tr.load-1:tr.load,target_id:tr.tp?'red_circle':null,target_location:tr.zone,
+  stimulus_ids:tr.items.map(x=>x.id),timeout_ms:COMMON.timeout_ms[tr.type],response_key:resp||null,response_meaning:meaning,rt_ms:rt==null?null:Math.round(rt*10)/10,correct:corr,error_type:reason==='session_abort'?'no_response':et,trial_end_reason:reason,
+  anticipatory:rt!=null&&rt<COMMON.anticipatory_ms,dropped_frames:qc.dropped||0,focus_lost:!!qc.focus};
+}
+
+/* ================= sample data ================= */
+function simSession(r,p,proto,tasks,daysAgo,prof,testNo){
+  const g=()=>{let u=0;for(let i=0;i<6;i++)u+=r();return u-3},start=Date.now()-daysAgo*86400000,seed=Math.floor(r()*1e9),trials=[];
+  tasks.forEach((ty,k)=>buildSequence(proto,ty,seed+k).forEach(tr=>{
+    const base=ty==='feature'?(tr.tp?480+3*tr.load:540+6*tr.load):(tr.tp?560+22*tr.load:640+44*tr.load);let rt=(base+g()*110)*prof.k+prof.add;
+    let resp=tr.tp?'ArrowRight':'ArrowLeft';if(r()<.02+prof.err+(ty==='conjunction'?tr.load*.002:0))resp=tr.tp?'ArrowLeft':'ArrowRight';
+    if(rt>COMMON.timeout_ms[ty]||r()<prof.nr)trials.push(record(tr,trials.length,null,null,'timeout',{}));else trials.push(record(tr,trials.length,resp,rt,'response',{}))}));
+  return{session_id:'S-'+start.toString(36).toUpperCase(),participant_id:p.participant_id,date:start,start_time:start,end_time:start+trials.length*1350,status:'completed',protocol_id:proto.protocol_id,protocol_version:proto.protocol_version,stimulus_set_version:STIM.version,tasks,trial_sequence_id:seed,examiner_id:'exam1',researcher_comments:'',software_version:SW,
+  instr_lang:'he',instr_version:p.age<18?'child':'adult',test_number:testNo,age_at_test:p.age,diagnosis_at_test:p.diagnosis,device_info:{os:'Windows 11',screen:'1920×1080',viewport:'1920×1080',dpr:1,hz:60,field:'1920×1080'},
+  practice:tasks.map(ty=>({task:ty,attempts:[80+Math.round(r()*20)]})),qc_events:[],behaviour:[],trials,sample:true};
+}
+function seed(){
+  const r=rng(11),db={v:2,participants:[],sessions:[],audit:[],site:'ONO'};
+  const P=[['ONO-0001','2016-03-14',10,'male','clinical','adhd'],['ONO-0002','2015-09-02',11,'female','control','none'],['ONO-0003','1958-06-20',68,'male','clinical','stroke'],['ONO-0004','1951-01-11',75,'female','clinical','cog']];
+  P.forEach(([id,dob,age,gender,group,diagnosis])=>db.participants.push({participant_id:id,dob,age,gender,group,diagnosis,diag_other:'',comments:'',created:Date.now()-86400000*45}));
+  const pr={'ONO-0001':{k:1.25,add:120,err:.05,nr:.02},'ONO-0002':{k:1,add:0,err:.02,nr:.005},'ONO-0003':{k:1.5,add:260,err:.04,nr:.03},'ONO-0004':{k:1.6,add:320,err:.06,nr:.04}};
+  const pp=id=>db.participants.find(x=>x.participant_id===id);
+  db.sessions.push(simSession(r,pp('ONO-0001'),PR.attention,['feature','conjunction'],30,pr['ONO-0001'],1));
+  db.sessions.push(simSession(r,pp('ONO-0002'),PR.attention,['feature','conjunction'],21,pr['ONO-0002'],1));
+  db.sessions.push(simSession(r,pp('ONO-0003'),PR.acquired_injury,['feature','conjunction'],14,pr['ONO-0003'],1));
+  db.sessions.push(simSession(r,pp('ONO-0004'),PR.acquired_injury,['conjunction'],9,pr['ONO-0004'],1));
+  db.sessions.push(simSession(r,pp('ONO-0001'),PR.attention,['feature','conjunction'],2,{...pr['ONO-0001'],k:1.15},2));
+  db.audit.push({t:Date.now(),who:'system',a:'vault created',d:'sample data generated'});return db;
+}
+
+/* ================= checks ================= */
+function measureHz(){return new Promise(res=>{let n=0,s=0;const f=ts=>{if(!s)s=ts;n++;if(ts-s<500)requestAnimationFrame(f);else res(Math.round((n-1)*1000/(ts-s)))};requestAnimationFrame(f)})}
+function timerRes(){let a=performance.now(),m=Infinity;for(let i=0;i<30000;i++){const b=performance.now();if(b>a){m=Math.min(m,b-a);a=b}}return m}
+async function runChecks(){
+  const hz=await measureHz(),tr=timerRes(),w=screen.width,h=screen.height;S.hz=hz||60;
+  const stimOk=Object.values(STIM.tasks).every(tk=>[tk.target,...tk.distractors].every(id=>STIM.items.some(x=>x.stimulus_id===id)&&DRAWS[id]));
+  S.checks=[['cScreen',`${w}×${h}`,w>=1366&&h>=768?'ok':'warn'],['cHz',hz+' Hz',hz>=50?'ok':'warn'],['cTimer',(tr<1?tr.toFixed(3):tr.toFixed(1))+' ms',tr<=1?'ok':'warn'],
+  ['cStim',`${STIM.stimulus_set} v${STIM.version}`,stimOk?'ok':'bad'],['cStore',hasCrypto&&!S.mem?'AES-256-GCM':'memory only',hasCrypto&&!S.mem?'ok':'warn'],['cFs',document.fullscreenEnabled?'available':'blocked here',document.fullscreenEnabled?'ok':'warn']];
+  if(S.op&&!S.running)render();
+}
+
+/* ================= shell ================= */
+const TABS=['assess','participants','results','system'];
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));['#langBtn','#langBtn2'].forEach(s=>$(s).textContent=lang==='he'?'English':'עברית')}
+function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(S.tt);S.tt=setTimeout(()=>e.hidden=true,2200)}
+function modal(html,btns){return new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="card">${html}<div class="row">${btns.map(([v,l,c])=>`<button class="btn ${c||''}" data-v="${v}">${esc(l)}</button>`).join('')}</div></div>`;m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;m.hidden=true;m.onclick=null;res(b.dataset.v)}})}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast(t('copied'))}catch(e){modal(`<p>${esc(t('copyFail'))}</p><textarea readonly dir="ltr">${esc(text)}</textarea>`,[['x','OK']])}}
+const loc=()=>lang==='he'?'he-IL':'en-GB';
+const fmtD=ms=>new Date(ms).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'});
+const fmtT=ms=>new Date(ms).toLocaleString(loc(),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const ageOf=dob=>{if(!dob)return null;const [y,m,d]=dob.split('-').map(Number),n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return a};
+const pname=p=>p.name[lang]||p.name.en;
+const DIAG=['none','adhd','stroke','tbi','cog','other'];
+const diagTxt=p=>p.diagnosis==='other'?(p.diag_other||t('d_other')):t('d_'+p.diagnosis);
+const stTxt=s=>`<span class="chip ${s==='completed'?'ok':s==='aborted'?'bad':'warn'}">${esc(t(s))}</span>`;
+
+function renderLogin(){
+  $('#app').hidden=true;$('#login').hidden=false;applyLang();
+  const ops=hasCrypto?S.vault.ops:OPS;$('#opSel').innerHTML=ops.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+  const s=$('#loginArt'),W=s.clientWidth||900,H=s.clientHeight||500,r=rng(9);let h='';
+  for(let i=0;i<80;i++){const x=r()*W,y=r()*H,rr=9+r()*12,k=r();h+=k<.33?`<rect x="${(x-rr).toFixed(0)}" y="${(y-rr).toFixed(0)}" width="${(rr*1.8).toFixed(0)}" height="${(rr*1.8).toFixed(0)}" fill="#d8312b" opacity=".55"/>`:`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rr.toFixed(0)}" fill="${k<.4?'#d8312b':'#5b8fe6'}" opacity=".55"/>`}
+  s.innerHTML=h;
+}
+function render(){
+  if(!S.db)return;$('#login').hidden=true;$('#app').hidden=false;applyLang();
+  $('#who').textContent=`${S.op.name} (${S.op.id})`;
+  $('#tabs').innerHTML=TABS.map(k=>`<button class="tab" role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${esc(t(k))}</button>`).join('');
+  if(S.ro)S.ro.disconnect();S.ro=new ResizeObserver(en=>en.forEach(x=>x.target._draw&&x.target._draw()));
+  $('#view').innerHTML=VIEWS[S.tab]();
+  document.querySelectorAll('[data-draw]').forEach(el=>{el._draw=DRAW[el.dataset.draw];S.ro.observe(el)});
+  try{location.hash!=='#'+S.tab&&history.replaceState(null,'','#'+S.tab)}catch(e){}
+}
+
+/* ================= drawing ================= */
+function fieldSVG(items,W,H){const rr=W*.0165;return items.map(o=>{const [s,f]=DRAWS[o.id],x=o.x*W,y=o.y*H;return s==='c'?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${f}"/>`:`<rect x="${(x-rr*.89).toFixed(1)}" y="${(y-rr*.89).toFixed(1)}" width="${(rr*1.78).toFixed(1)}" height="${(rr*1.78).toFixed(1)}" fill="${f}"/>`}).join('')}
+const icon=id=>{const [s,f]=DRAWS[id];return`<svg width="40" height="40" viewBox="0 0 40 40">${s==='c'?`<circle cx="20" cy="20" r="15" fill="${f}"/>`:`<rect x="6" y="6" width="28" height="28" fill="${f}"/>`}</svg>`};
+const DRAW={
+  preview(){const W=this.clientWidth,H=this.clientHeight,wz=S.wz,ty=(wz&&wz.tasks==='c')?'conjunction':'conjunction',items=layout(rng(5),ty,16,true,3);
+    let g=`<rect width="${W}" height="${H}" fill="#f7f8f9"/>`;for(let i=1;i<4;i++)g+=`<line x1="${W*i/4}" x2="${W*i/4}" y1="0" y2="${H}" stroke="#dde3e8" stroke-dasharray="4 6"/>`;g+=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#dde3e8" stroke-dasharray="4 6"/>`;
+    for(let z=0;z<8;z++)g+=`<text x="${W*((z%4)+.5)/4}" y="${z<4?18:H-8}" text-anchor="middle" font-size="12" fill="#9aa7b2">${z+1}</text>`;
+    this.querySelector('svg').innerHTML=g+fieldSVG(items,W,H)},
+  rtload(){
+    const sv=this.querySelector('svg'),W=this.clientWidth,H=this.clientHeight,sc=S.cur;if(!sc)return;
+    const m={l:54,r:W<520?20:132,t:20,b:40},L=sc.loads,series=[];
+    sc.types.forEach(ty=>[true,false].forEach(p=>series.push({ty,p,c:ty==='feature'?'var(--blue)':'var(--orange)',pts:L.map(l=>[l,sc.comb.find(c=>c[0]===ty&&c[1]===l&&c[2]===p)[3].mc])})));
+    const vals=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>v!=null);if(!vals.length){sv.innerHTML='';return}
+    const ymax=Math.ceil((Math.max(...vals)+100)/250)*250,ymin=Math.max(0,Math.floor((Math.min(...vals)-100)/250)*250);
+    const X=i=>m.l+(L.length>1?i/(L.length-1):.5)*(W-m.l-m.r),Y=v=>H-m.b-(v-ymin)/(ymax-ymin)*(H-m.t-m.b);
+    let g='';for(let v=ymin;v<=ymax;v+=250){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`}
+    L.forEach((l,i)=>g+=`<text x="${X(i)}" y="${H-m.b+24}" text-anchor="middle" font-size="13" fill="var(--mute)">${l}</text>`);
+    series.forEach(s=>{const pts=s.pts.map((p,i)=>[X(i),p[1]]).filter(p=>p[1]!=null);g+=`<polyline points="${pts.map(p=>p[0]+','+Y(p[1])).join(' ')}" fill="none" stroke="${s.c}" stroke-width="3" ${s.p?'':'stroke-dasharray="7 6"'}/>`;pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${Y(p[1])}" r="5" fill="${s.p?s.c:'var(--panel)'}" stroke="${s.c}" stroke-width="2.5"/>`);
+      const lp=pts[pts.length-1];if(lp&&W>=520)g+=`<text x="${lp[0]+12}" y="${Y(lp[1])+5}" font-size="13" fill="var(--ink)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${esc(t(s.ty)).slice(0,4)}. ${esc(t(s.p?'present':'absent'))}</text>`});
+    sv.innerHTML=g}
+};
+
+/* ================= views ================= */
+const steps=n=>`<div class="steps">${['s1','s2','s3'].map((k,i)=>`<span class="${i+1===n?'on':i+1<n?'done':''}"><b>${i+1<n?'✓':i+1}</b>${esc(t(k))}</span>`).join('')}</div>`;
+function newWz(){const nums=S.db.participants.map(p=>+(p.participant_id.match(/\d+$/)||[0])[0]);return{step:1,pid:'',np:{participant_id:`${S.db.site}-${String(Math.max(0,...nums)+1).padStart(4,'0')}`,dob:'',gender:'',group:'',diagnosis:'',diag_other:'',comments:''},err:{},proto:'attention',tasks:'fc',ilang:lang==='he'?'he':'en',iver:'',note:'',quiet:false}}
+const VIEWS={
+assess(){
+  const wz=S.wz||(S.wz=newWz()),banner=S.recovered?`<div class="banner">${esc(t('recovered'))}</div>`:'';
+  if(wz.step===1){
+    const list=S.db.participants.filter(p=>p.participant_id.toLowerCase().includes(S.q.toLowerCase())),np=wz.np,e=wz.err;
+    const sel=(id,k,opts,v)=>`<label class="f">${esc(t(k))} *<select id="${id}"><option value="">–</option>${opts.map(o=>`<option value="${o}" ${v===o?'selected':''}>${esc(t(k==='diag'?'d_'+o:o))}</option>`).join('')}</select>${e[id]?`<span class="chip bad">${esc(e[id])}</span>`:''}</label>`;
+    return `${banner}<div class="head"><h1>${esc(t('assess'))}</h1></div>${steps(1)}<div class="grid2e">
+    <div class="panel"><h3>${esc(t('chooseP'))}</h3><input type="text" id="pq" placeholder="${esc(t('searchId'))}" value="${esc(S.q)}" dir="ltr">
+    <div class="scroll" style="max-height:420px;overflow-y:auto;margin-top:10px"><table><tbody>${list.map(p=>`<tr class="click ${wz.pid===p.participant_id?'sel':''}" data-act="pickP" data-id="${esc(p.participant_id)}"><td><b dir="ltr">${esc(p.participant_id)}</b><div class="small mute">${esc(t(p.group))}, ${esc(diagTxt(p))}</div></td><td class="r num">${esc(ageOf(p.dob)??p.age)}</td><td class="r small mute">${S.db.sessions.filter(s=>s.participant_id===p.participant_id).length} ${esc(t('sessionsN'))}</td></tr>`).join('')}</tbody></table></div></div>
+    <form class="panel" id="npForm"><h3>${esc(t('newP'))}</h3><div class="form">
+    <label class="f">${esc(t('pid'))} *<input type="text" id="np_id" dir="ltr" value="${esc(np.participant_id)}">${e.np_id?`<span class="chip bad">${esc(e.np_id)}</span>`:''}</label>
+    <label class="f">${esc(t('dob'))} *<input type="date" id="np_dob" value="${esc(np.dob)}" max="${new Date().toLocaleDateString('en-CA')}">${e.np_dob?`<span class="chip bad">${esc(e.np_dob)}</span>`:''}</label>
+    ${sel('np_gender','gender',['female','male','other'],np.gender)}${sel('np_group','group',['control','clinical'],np.group)}${sel('np_diag','diag',DIAG,np.diagnosis)}
+    <label class="f" ${np.diagnosis==='other'?'':'hidden'} id="np_otherL">${esc(t('diagOther'))}<input type="text" id="np_other" value="${esc(np.diag_other)}"></label>
+    <label class="f" style="grid-column:1/-1">${esc(t('comments'))}<input type="text" id="np_comments" value="${esc(np.comments)}"></label></div>
+    <div class="row" style="margin-top:14px"><button class="btn go" type="submit">${esc(t('saveP'))}</button></div><p class="note">${esc(t('noName'))}</p></form></div>
+    <div class="navrow"><span class="chip">${esc(t('selected'))}: <b dir="ltr">${esc(wz.pid||t('none'))}</b></span><button class="btn go" data-act="wzNext" ${wz.pid?'':'disabled'}>${esc(t('next'))}</button></div>`;
+  }
+  if(wz.step===2){
+    const p=PR[wz.proto],nT=wz.tasks.length===2?2:1,est=Math.round((nT*(192*(p.fixation_ms+1300)+10*1800)+60000)/60000);
+    const lk=`<span class="lock"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 10V7a6 6 0 0 1 12 0v3h1v12H5V10zm2 0h8V7a4 4 0 0 0-8 0z" fill="currentColor"/></svg>${esc(t('locked'))}</span>`;
+    const rows=[['loads',p.loads.join(', ')],['trialsTask','192 = 3 × 4 × 2 × 8'],['blocks',t(p.blocks>1?'blocks3':'blocks1')],['fixation',p.fixation_ms+' ms'],['timeout',`Feature ${p.timeout_ms.feature} ms, Conjunction ${p.timeout_ms.conjunction} ms`],['presence','50 : 50'],['zones','8'],['maxRun','3'],['keysL',t('keyMap')],['practiceL',t('practiceV')]];
+    return `<div class="head"><h1>${esc(t('assess'))}</h1><span class="chip" dir="ltr">${esc(wz.pid)}</span></div>${steps(2)}
+    <h3 style="margin-bottom:10px">${esc(t('protocol'))}</h3><div class="grid2e">${PROTOCOLS.map(q=>`<button class="pick" type="button" data-act="pickProto" data-id="${q.protocol_id}" aria-pressed="${wz.proto===q.protocol_id}"><h3>${esc(pname(q))}</h3><div class="small mute" dir="ltr">${q.protocol_id} v${q.protocol_version}</div><div style="margin-top:6px">${esc(t('loads'))}: <b class="num">${q.loads.join(', ')}</b></div><div class="small">${esc(t(q.blocks>1?'blocks3':'blocks1'))}</div></button>`).join('')}</div>
+    <h3 style="margin:22px 0 10px">${esc(t('tasks'))}</h3><div class="grid2e" style="grid-template-columns:repeat(auto-fit,minmax(12em,1fr))">${['fc','cf','f','c'].map(k=>`<button class="pick" type="button" data-act="pickTasks" data-id="${k}" aria-pressed="${wz.tasks===k}"><b>${esc(t('t_'+k))}</b></button>`).join('')}</div>
+    <div class="grid2" style="margin-top:22px"><div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">${esc(pname(p))}</h3>${lk}</div><table><tbody>${rows.map(([k,v])=>`<tr><td class="mute">${esc(t(k))}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="stack3"><div class="fig panel" data-draw="preview" style="padding:0;overflow:hidden;min-height:0;aspect-ratio:16/9"><svg aria-label="example screen"></svg></div><div class="kpi"><b class="num">~${est} ${esc(t('min'))}</b><span>${esc(t('estTime'))}</span></div></div></div>
+    <div class="navrow"><button class="btn" data-act="wzBack">${esc(t('back'))}</button><button class="btn go" data-act="wzNext">${esc(t('next'))}</button></div>`;
+  }
+  const p=PR[wz.proto],part=S.db.participants.find(x=>x.participant_id===wz.pid),age=ageOf(part.dob)??part.age;if(!wz.iver)wz.iver=age<18?'child':'adult';
+  const it=IT[wz.ilang],tk=wz.tasks.includes('c')&&wz.tasks!=='f'?'conjunction':'feature',bad=S.checks&&S.checks.some(c=>c[2]==='bad');
+  const testNo=S.db.sessions.filter(s=>s.participant_id===wz.pid).length+1;
+  return `<div class="head"><h1>${esc(t('assess'))}</h1><span class="chip" dir="ltr">${esc(wz.pid)}</span></div>${steps(3)}<div class="grid2">
+  <div class="stack3"><div class="panel"><h3>${esc(t('instrLang'))}</h3><div class="form"><label class="f">${esc(t('instrLang'))}<select id="w_ilang">${INSTR_LANGS.map(([k,n])=>`<option value="${k}" ${wz.ilang===k?'selected':''} ${IT[k]?'':'disabled'}>${esc(n)}${IT[k]?'':' ('+esc(t('notAvail'))+')'}</option>`).join('')}</select></label>
+  <label class="f">${esc(t('instrVer'))}<select id="w_iver"><option value="adult" ${wz.iver==='adult'?'selected':''}>${esc(t('adult'))}</option><option value="child" ${wz.iver==='child'?'selected':''}>${esc(t('child'))}</option></select></label></div>
+  <div style="margin-top:14px;background:#f7f8f9;color:#10202c;border-radius:12px;padding:18px;text-align:center" dir="${it.dir}" lang="${wz.ilang}"><div style="font-size:20px;font-weight:700">${esc(it[wz.iver].main)}</div><div style="margin-top:6px">${esc(it[wz.iver].how)}</div><div style="margin-top:6px">${esc(it[tk])}</div></div><p class="note">${esc(t('draftText'))}</p></div>
+  <div class="panel"><h3>${esc(t('sesDetails'))}</h3><dl class="kv"><dt>${esc(t('participant'))}</dt><dd dir="ltr" style="text-align:start">${esc(wz.pid)}</dd><dt>${esc(t('date'))}</dt><dd>${esc(fmtD(Date.now()))}</dd><dt>${esc(t('testNo'))}</dt><dd>${testNo}</dd><dt>${esc(t('ageAt'))}</dt><dd>${esc(age)}</dd><dt>${esc(t('diag'))}</dt><dd>${esc(diagTxt(part))}</dd><dt>${esc(t('protocol'))}</dt><dd>${esc(pname(p))} v${p.protocol_version}, ${esc(t('t_'+wz.tasks))}</dd><dt>${esc(t('examinerL'))}</dt><dd>${esc(S.op.name)}</dd></dl>
+  <label class="f" style="margin-top:14px">${esc(t('sesNote'))}<textarea id="w_note">${esc(wz.note)}</textarea></label></div></div>
+  <div class="stack3"><div class="panel"><h3>${esc(t('checks'))}</h3><table><tbody>${(S.checks||[]).map(c=>`<tr><td>${esc(t(c[0]))}</td><td class="num" dir="ltr">${esc(c[1])}</td><td class="r"><span class="chip ${c[2]}">${c[2]}</span></td></tr>`).join('')||'<tr><td>…</td></tr>'}</tbody></table>
+  <label class="cb" style="margin-top:12px"><input type="checkbox" id="w_quiet" ${wz.quiet?'checked':''}>${esc(t('quiet'))}</label></div>
+  <div class="panel"><h3>${esc(t('examKeys'))}</h3><ul style="margin:0;padding-inline-start:20px;display:grid;gap:4px"><li>${esc(t('keyMap'))}</li><li>${esc(t('k5'))}</li><li>${esc(t('kq'))}</li>${p.blocks>1?`<li>${esc(t('ks'))}</li>`:''}</ul></div></div></div>
+  <div class="navrow"><button class="btn" data-act="wzBack">${esc(t('back'))}</button><button class="btn go" data-act="start" ${wz.quiet&&!bad?'':'disabled'} style="min-height:52px;font-size:18px">${esc(t('start'))}</button></div>`;
+},
+participants(){
+  if(S.selP){const p=S.db.participants.find(x=>x.participant_id===S.selP);if(p){const ss=S.db.sessions.filter(s=>s.participant_id===p.participant_id).sort((a,b)=>a.start_time-b.start_time);
+    return `<div class="head"><div><button class="btn" data-act="backP" style="margin-bottom:12px">← ${esc(t('participants'))}</button><h1 dir="ltr" style="text-align:start">${esc(p.participant_id)}</h1></div><button class="btn go" data-act="assessP" data-id="${esc(p.participant_id)}">${esc(t('assess'))}</button></div>
+    <div class="grid2"><div class="panel"><h3>${esc(t('results'))}</h3>${sessTable(ss)}</div><div class="panel"><dl class="kv"><dt>${esc(t('dob'))}</dt><dd>${esc(p.dob||'–')}</dd><dt>${esc(t('age'))}</dt><dd>${esc(ageOf(p.dob)??p.age)}</dd><dt>${esc(t('gender'))}</dt><dd>${esc(t(p.gender))}</dd><dt>${esc(t('group'))}</dt><dd>${esc(t(p.group))}</dd><dt>${esc(t('diag'))}</dt><dd>${esc(diagTxt(p))}</dd><dt>${esc(t('comments'))}</dt><dd>${esc(p.comments||'–')}</dd></dl><p class="note">${esc(t('noName'))}</p></div></div>`}S.selP=null}
+  return `<div class="head"><h1>${esc(t('participants'))}</h1><button class="btn go" data-act="goAssess">${esc(t('newP'))}</button></div><div class="panel"><table class="stack"><thead><tr><th>${esc(t('pid'))}</th><th class="r">${esc(t('age'))}</th><th>${esc(t('gender'))}</th><th>${esc(t('group'))}</th><th>${esc(t('diag'))}</th><th class="r">${esc(t('sessionsN'))}</th></tr></thead><tbody>
+  ${S.db.participants.map(p=>`<tr class="click" data-act="openP" data-id="${esc(p.participant_id)}"><td data-l="${esc(t('pid'))}"><b dir="ltr">${esc(p.participant_id)}</b></td><td class="r num" data-l="${esc(t('age'))}">${esc(ageOf(p.dob)??p.age)}</td><td data-l="${esc(t('gender'))}">${esc(t(p.gender))}</td><td data-l="${esc(t('group'))}">${esc(t(p.group))}</td><td data-l="${esc(t('diag'))}">${esc(diagTxt(p))}</td><td class="r num" data-l="${esc(t('sessionsN'))}">${S.db.sessions.filter(s=>s.participant_id===p.participant_id).length}</td></tr>`).join('')}</tbody></table><p class="note">${esc(t('noName'))} ${esc(t('sample'))}</p></div>`;
+},
+results(){
+  if(S.sel){const s=S.db.sessions.find(x=>x.session_id===S.sel);if(s)return report(s);S.sel=null}
+  return `<div class="head"><h1>${esc(t('results'))}</h1></div><div class="panel">${sessTable([...S.db.sessions].sort((a,b)=>b.start_time-a.start_time),true)}<p class="note">${esc(t('sample'))}</p></div>`;
+},
+system(){
+  const own=['C','C','C','C','A','A','B'],col={A:'var(--lime)',B:'var(--blue)',C:'var(--orange)'};
+  const open=[1,2,3,4,5].map(i=>`<tr><td><b>${esc(t('o'+i))}</b></td><td>${esc(t('o'+i+'d'))}</td></tr>`).join('');
+  return `<div class="head"><h1>${esc(t('how'))}</h1><div class="row">${DESK?`<button class="btn" data-act="openData">${esc(t('openData'))}</button><button class="btn" data-act="openExp">${esc(t('openExp'))}</button>`:''}<button class="btn" data-act="checks">${esc(t('checks'))}</button></div></div>${S.info?`<p class="note" dir="ltr" style="margin:-8px 0 18px">VISSTA ${esc(S.info.app)}, Electron ${esc(S.info.electron)}, ${esc(S.info.os)}, data: ${esc(S.info.dataDir)}</p>`:''}
+  <style>.route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.stn{border-radius:12px;padding:14px 12px;background:var(--panel);border:1px solid var(--line);border-top:8px solid var(--c)}.stn b{display:block;font-size:22px}.stn span{font-size:14px}@media(max-width:900px){.route{grid-template-columns:repeat(auto-fit,minmax(10em,1fr))}}.mod{border-radius:12px;padding:16px;background:color-mix(in srgb,var(--c) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}pre{margin:0;max-height:340px;overflow:auto;font:12.5px/1.45 Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}</style>
+  <h3 style="margin-bottom:12px">${esc(t('flow'))}</h3><div class="route">${own.map((o,i)=>`<div class="stn" style="--c:${col[o]}"><b>${i+1}</b><span>${esc(t('st'+(i+1)))}</span><div class="small mute">${o}</div></div>`).join('')}</div>
+  <h3 style="margin:28px 0 12px">${esc(t('modules'))}</h3><div class="grid3">${[['A','mA','mAd'],['B','mB','mBd'],['C','mC','mCd']].map(([k,n,d])=>`<div class="mod" style="--c:${col[k]}"><div class="small mute">${esc(t('owner'))}: Student ${k}</div><h3 style="margin:4px 0 6px">${k}. ${esc(t(n))}</h3><div class="small">${esc(t(d))}</div></div>`).join('')}</div>
+  <div class="grid2e" style="margin-top:20px"><div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">${esc(t('protoFile'))}</h3><button class="btn" data-act="copyProto">${esc(t('copyJson'))}</button></div><pre dir="ltr">${esc(JSON.stringify(PR.attention,null,2))}</pre></div>
+  <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">${esc(t('manifest'))}</h3><button class="btn" data-act="copyStim">${esc(t('copyJson'))}</button></div><pre dir="ltr">${esc(JSON.stringify(STIM,null,2))}</pre></div></div>
+  <div class="panel" style="margin-top:20px"><h3>${esc(t('openQ'))}</h3><div class="scroll"><table><tbody>${open}</tbody></table></div></div>
+  <div class="grid2e" style="margin-top:20px"><div class="panel"><h3>${esc(t('checks'))}</h3><table><tbody>${(S.checks||[]).map(c=>`<tr><td>${esc(t(c[0]))}</td><td class="num" dir="ltr">${esc(c[1])}</td><td class="r"><span class="chip ${c[2]}">${c[2]}</span></td></tr>`).join('')}</tbody></table></div>
+  <div class="panel"><h3>${esc(t('legacy'))}</h3>${legacyTable()}<p class="note">${esc(t('legacyNote'))}</p></div></div>
+  <details class="panel" style="margin-top:20px"><summary><b>${esc(t('audit'))}</b> <span class="mute">(${S.db.audit.length})</span></summary><div class="scroll"><table><tbody>${S.db.audit.slice(0,80).map(a=>`<tr><td class="num">${esc(fmtT(a.t))}</td><td>${esc(a.who)}</td><td>${esc(a.a)}</td><td class="mute" dir="ltr">${esc(a.d)}</td></tr>`).join('')}</tbody></table></div></details>`;
+}};
+function sessTable(list,withP){
+  if(!list.length)return`<p class="mute">${esc(t('noSessions'))}</p>`;
+  return `<table class="stack"><thead><tr><th>${esc(t('date'))}</th>${withP?`<th>${esc(t('participant'))}</th>`:''}<th>${esc(t('protocol'))}</th><th class="r">${esc(t('trials'))}</th><th class="r">${esc(t('accuracy'))}</th><th class="r">${esc(t('rtCorrect'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>
+  ${list.map(s=>{const a=stats(s.trials.filter(x=>x.trial_end_reason!=='session_abort'));return`<tr class="click" data-act="openS" data-id="${esc(s.session_id)}"><td class="num" data-l="${esc(t('date'))}">${esc(fmtD(s.start_time))}</td>${withP?`<td data-l="${esc(t('participant'))}"><b dir="ltr">${esc(s.participant_id)}</b></td>`:''}<td data-l="${esc(t('protocol'))}">${esc(pname(PR[s.protocol_id]))}</td><td class="r num" data-l="${esc(t('trials'))}">${a.n}</td><td class="r num" data-l="${esc(t('accuracy'))}">${pc(a.pc)}</td><td class="r num" data-l="${esc(t('rtCorrect'))}">${ms(a.mc)}</td><td data-l="${esc(t('status'))}">${stTxt(s.status)}</td></tr>`}).join('')}</tbody></table>`;
+}
+const statCols=()=>`<th class="r">${esc(t('trials'))}</th><th class="r">${esc(t('correct'))}</th><th class="r">${esc(t('errors'))}</th><th class="r">${esc(t('noResp'))}</th><th class="r">${esc(t('rtCorrect'))}</th><th class="r">${esc(t('medRt'))}</th><th class="r">${esc(t('rtError'))}</th><th class="r">${esc(t('misses'))}</th><th class="r">${esc(t('fas'))}</th>`;
+const statTds=s=>`<td class="r num">${s.n}</td><td class="r num">${pc(s.pc)}</td><td class="r num">${pc(s.pe)}</td><td class="r num">${pc(s.pn)}</td><td class="r num">${ms(s.mc)}</td><td class="r num">${ms(s.dc)}</td><td class="r num">${ms(s.me)}</td><td class="r num">${s.misses}</td><td class="r num">${s.fas}</td>`;
+function report(s){
+  const sc=score(s.trials);S.cur=sc;const a=sc.all,p=PR[s.protocol_id],qc=s.qc_events||[],cnt=k=>qc.filter(e=>e.type===k).length,dropped=s.trials.reduce((q,x)=>q+(x.dropped_frames||0),0),antic=s.trials.filter(x=>x.anticipatory).length;
+  const zcell=(i)=>{const g=sc.byZone[i];return`<div style="background:color-mix(in srgb,var(--lime) ${g.pc==null?0:Math.round(g.pc*.45)}%,var(--bg));border:1px solid var(--line);border-radius:8px;padding:10px 6px;display:grid;justify-items:center;align-content:center;min-height:96px"><span class="small mute">${i+1}</span><b style="font-size:20px">${pc(g.pc)}</b><span class="small num">${ms(g.mc)}</span><span class="small mute">n=${g.n}</span></div>`};
+  const tbl=(title,rows)=>`<div class="panel" style="margin-top:20px"><h3>${esc(title)}</h3><div class="scroll"><table><thead><tr><th></th>${statCols()}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  const B=['b1','b2','b3','b4','b5','b6','b7','b8','b9'],beh=s.behaviour||[];
+  return `<div class="head"><div><button class="btn" data-act="backR" style="margin-bottom:12px">← ${esc(t('allSessions'))}</button><h1>${esc(t('reportT'))}: <span dir="ltr">${esc(s.participant_id)}</span></h1><div class="mute" style="margin-top:6px">${esc(fmtT(s.start_time))}, ${esc(pname(p))} v${esc(s.protocol_version)} ${stTxt(s.status)}</div></div>
+  <div class="row"><button class="btn" data-act="csv">${esc(t(DESK?'saveCsv':'copyCsv'))}</button><button class="btn" data-act="sum">${esc(t(DESK?'saveSum':'copySum'))}</button>${DESK?`<button class="btn go" data-act="pdf">${esc(t('savePdf'))}</button>`:''}</div></div>
+  <div class="kpis"><div class="kpi"><b class="num">${pc(a.pc)}</b><span>${esc(t('correct'))} (${a.n} ${esc(t('trials'))})</span></div><div class="kpi"><b class="num">${pc(a.pe)}</b><span>${esc(t('errors'))}</span></div><div class="kpi"><b class="num">${pc(a.pn)}</b><span>${esc(t('noResp'))}</span></div><div class="kpi"><b class="num">${ms(a.mc)}</b><span>${esc(t('rtCorrect'))}, ${esc(t('medRt'))} ${ms(a.dc)}</span></div><div class="kpi"><b class="num">${a.misses} / ${a.fas}</b><span>${esc(t('misses'))} / ${esc(t('fas'))}</span></div></div>
+  <div class="grid2"><div class="panel"><h3>${esc(t('rtByLoad'))}</h3><div class="row small mute" style="gap:16px"><span><b style="color:var(--blue)">━</b> Feature</span><span><b style="color:var(--orange)">━</b> Conjunction</span><span>━ ${esc(t('present'))}</span><span>╍ ${esc(t('absent'))}</span></div><div class="fig" data-draw="rtload"><svg></svg></div></div>
+  <div class="panel"><h3>${esc(t('byZone'))}</h3><div dir="ltr" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[0,1,2,3,4,5,6,7].map(zcell).join('')}</div><p class="note" dir="ltr">1 4 5 8: outer, 2 3 6 7: inner</p></div></div>
+  ${tbl(t('byType'),sc.byType.map(([ty,g])=>`<tr><td><b>${esc(t(ty))}</b></td>${statTds(g)}</tr>`).join(''))}
+  ${tbl(t('byLoad'),sc.byLoad.map(([ty,l,g])=>`<tr><td><b>${esc(t(ty))}</b> ${l}</td>${statTds(g)}</tr>`).join(''))}
+  ${tbl(t('byPresence'),sc.byPres.map(([pp,g])=>`<tr><td><b>${esc(t(pp?'present':'absent'))}</b></td>${statTds(g)}</tr>`).join(''))}
+  <details class="panel" style="margin-top:20px"><summary><b>${esc(t('combined'))}</b></summary><div class="scroll"><table><thead><tr><th>${esc(t('type'))}</th><th class="r">${esc(t('load'))}</th><th>${esc(t('present'))}?</th>${statCols()}</tr></thead><tbody>${sc.comb.map(([ty,l,pp,g])=>`<tr><td>${esc(t(ty))}</td><td class="r num">${l}</td><td>${esc(t(pp?'present':'absent'))}</td>${statTds(g)}</tr>`).join('')}</tbody></table></div></details>
+  <div class="grid3" style="margin-top:20px"><div class="panel"><h3>${esc(t('qc'))}</h3><dl class="kv"><dt>${esc(t('practiceAcc'))}</dt><dd>${(s.practice||[]).map(x=>`${esc(t(x.task))}: ${x.attempts.map(v=>pc(v)).join(' → ')}`).join('<br>')||'–'}</dd><dt>${esc(t('focusLost'))}</dt><dd>${cnt('focus_lost')}</dd><dt>${esc(t('resizes'))}</dt><dd>${cnt('resize')}</dd><dt>${esc(t('dropped'))}</dt><dd>${dropped}</dd><dt>${esc(t('antic'))}</dt><dd>${antic}</dd></dl></div>
+  <div class="panel"><h3>${esc(t('device'))}</h3><dl class="kv small" dir="ltr"><dt>OS</dt><dd>${esc(s.device_info.os)}</dd><dt>Screen</dt><dd>${esc(s.device_info.screen)}</dd><dt>Viewport</dt><dd>${esc(s.device_info.viewport)}</dd><dt>Field</dt><dd>${esc(s.device_info.field)}</dd><dt>Refresh</dt><dd>${esc(s.device_info.hz)} Hz</dd><dt>${esc(t('software'))}</dt><dd>${esc(s.software_version)}</dd><dt>Stimuli</dt><dd>${esc(STIM.stimulus_set)} v${esc(s.stimulus_set_version)}</dd><dt>${esc(t('seq'))}</dt><dd>${esc(s.trial_sequence_id)}</dd><dt>Session</dt><dd>${esc(s.session_id)}</dd><dt>${esc(t('examinerL'))}</dt><dd>${esc(s.examiner_id)}</dd></dl></div>
+  <form class="panel" id="behForm"><h3>${esc(t('behav'))}</h3>${B.map(k=>`<label class="cb"><input type="checkbox" name="beh" value="${k}" ${beh.includes(k)?'checked':''}>${esc(t(k))}</label>`).join('')}<label class="f" style="margin-top:8px">${esc(t('sesNote'))}<textarea id="r_note">${esc(s.researcher_comments)}</textarea></label><div class="row" style="margin-top:10px"><button class="btn go" type="submit">${esc(t('saveNotes'))}</button></div><p class="note">${esc(t('behavNote'))}</p></form></div>
+  <p class="note">${esc(t('noInterp'))} ${esc(t('normsNote'))} ${esc(t(DESK?'exportNoteD':'exportNote'))}${s.sample?' '+esc(t('sample')):''}</p>`;
+}
+const LEG=[['conj-LL_ord-1_12',1116,'F'],['conj-LL_ord-1_24',2412,'F'],['conj-LL_ord-1_4',1563,'S'],['conj-LL_ord-1_8',1350,'S'],['conj-LL_ord-2_12',818,'F'],['conj-LL_ord-2_24',2029,'S'],['conj-LL_ord-2_4',686,'F'],['conj-LL_ord-2_8',466,'F']];
+const LEGREP={all:[37.5,1305],4:[50,1476.333],8:[0,466],12:[0,1116],24:[75,1838.5]};
+function legacyTable(){
+  const g=a=>[100*a.filter(x=>x[2]==='S').length/a.length,mean(a.map(x=>x[1]))],sz=[4,8,12,24],by=n=>LEG.filter(x=>+x[0].split('_').pop()===n);
+  const row=(lbl,rep,v)=>{const bad=Math.abs(rep[0]-v[0])>.5||Math.abs(rep[1]-v[1])>.5;return`<tr><td>${esc(lbl)}</td><td class="r num">${rep[0]}% / ${Math.round(rep[1])}</td><td class="r num">${Math.round(v[0]*10)/10}% / ${Math.round(v[1])}</td><td class="r"><span class="chip ${bad?'bad':'ok'}">${bad?'≠':'='}</span></td></tr>`};
+  return `<div class="scroll"><table><thead><tr><th></th><th class="r">${esc(t('reported'))}</th><th class="r">${esc(t('recomputed'))}</th><th></th></tr></thead><tbody>${row(t('overall'),LEGREP.all,g(LEG))}${sz.map(n=>row(n+' '+t('distractors'),LEGREP[n],g(by(n)))).join('')}</tbody></table></div>`;
+}
+const CSVH=['participant_id','session_id','protocol_id','protocol_version','stimulus_set_version','software_version','trial_sequence_id','examiner_id','trial_index','block_id','search_type','target_present','load_level','fixation_duration_ms','distractor_count','target_id','target_location','stimulus_ids','timeout_ms','response_key','response_meaning','rt_ms','correct','error_type','trial_end_reason','anticipatory','dropped_frames','focus_lost'];
+const csvTrials=s=>[CSVH.join(',')].concat(s.trials.map(x=>{const o={...x,...{participant_id:s.participant_id,session_id:s.session_id,protocol_id:s.protocol_id,protocol_version:s.protocol_version,stimulus_set_version:s.stimulus_set_version,software_version:s.software_version,trial_sequence_id:s.trial_sequence_id,examiner_id:s.examiner_id},stimulus_ids:x.stimulus_ids.join(';')};return CSVH.map(k=>o[k]??'').join(',')})).join('\n');
+function csvSum(s){const sc=score(s.trials),r=(k,v,g)=>[k,v,g.n,g.pc?.toFixed(2)??'',g.pe?.toFixed(2)??'',g.pn?.toFixed(2)??'',g.mc?.toFixed(1)??'',g.dc?.toFixed(1)??'',g.me?.toFixed(1)??'',g.de?.toFixed(1)??'',g.misses,g.fas].join(',');
+  return['grouping,value,trials,correct_pct,error_pct,no_response_pct,rt_correct_mean,rt_correct_median,rt_error_mean,rt_error_median,misses,false_alarms',r('all','',sc.all),...sc.byType.map(([ty,g])=>r('search_type',ty,g)),...sc.byLoad.map(([ty,l,g])=>r('search_type_load',ty+'_'+l,g)),...sc.byPres.map(([p,g])=>r('target_present',p,g)),...sc.byZone.map((g,i)=>r('target_location',i+1,g)),...sc.comb.map(([ty,l,p,g])=>r('type_load_presence',`${ty}_${l}_${p?'present':'absent'}`,g))].join('\n')}
+
+/* ================= assessment engine (participant screen) ================= */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function fitField(){const b=$('#fieldbox'),W=innerWidth,H=innerHeight-34;let w=W,h=W*9/16;if(h>H){h=H;w=H*16/9}b.style.width=Math.floor(w)+'px';b.style.height=Math.floor(h)+'px'}
+function keyName(e){if(e.ctrlKey&&e.code==='KeyQ')return'abort';if(e.ctrlKey&&e.code==='KeyS')return'resume';if(e.ctrlKey||e.altKey||e.metaKey)return'mod';if(e.code==='Digit5')return'next';if(e.code==='KeyR')return'repeat';if(e.code==='ArrowRight'||e.code==='ArrowLeft')return e.code;if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key))return'mod';return'other'}
+function waitKeys(allowed){return new Promise(res=>{S.onKey=(k,e)=>{if(allowed.includes(k)){S.onKey=null;res(k)}}})}
+function pmsg(html,exam,cursor){const m=$('#pmsg');m.innerHTML=`<div class="in">${html}</div>`;m.hidden=!html;$('#field').innerHTML='';$('#exam').textContent=exam||''}
+function remind(){const r=$('#remind');r.textContent=S.it.arrowsOnly;r.hidden=false;clearTimeout(S.rt);S.rt=setTimeout(()=>r.hidden=true,900)}
+const keysHtml=(hit)=>`<div class="keys" dir="ltr"><div class="key ${hit==='ArrowLeft'?'hit':''}"><i>←</i><span dir="${S.it.dir}">${esc(S.it.no)}</span></div><div class="key ${hit==='ArrowRight'?'hit':''}"><i>→</i><span dir="${S.it.dir}">${esc(S.it.yes)}</span></div></div>`;
+function trial(tr,i,practice){return new Promise(res=>{
+  const fld=$('#field'),W=fld.clientWidth,H=fld.clientHeight,qc={dropped:0,focus:false};let t0=0,done=false,wt,tt;S.curQc=qc;
+  pmsg('');fld.innerHTML=`<path d="M${W/2-16} ${H/2}H${W/2+16}M${W/2} ${H/2-16}V${H/2+16}" stroke="#24323d" stroke-width="4"/>`;
+  const fin=(key,rt,reason)=>{if(done)return;done=true;clearTimeout(tt);clearTimeout(wt);S.onKey=null;S.frameMon=null;fld.innerHTML='';res(record(tr,i,key,rt,reason,qc))};
+  S.onKey=(k,e)=>{if(k==='abort'){if(done)return;done=true;clearTimeout(tt);clearTimeout(wt);S.onKey=null;S.frameMon=null;fld.innerHTML='';res({abort:true,tr})}else if(!t0)return;else if(k==='ArrowRight'||k==='ArrowLeft'){const now=(!e.timeStamp||e.timeStamp>1e12)?performance.now():e.timeStamp;fin(k,Math.max(0,now-t0),'response')}else if(k==='other'||k==='next'||k==='repeat')remind()};
+  wt=setTimeout(()=>{if(done)return;fld.innerHTML=fieldSVG(tr.items,W,H);requestAnimationFrame(()=>requestAnimationFrame(ts=>{if(done)return;t0=performance.now();let last=ts,iv=1000/S.hz;
+    S.frameMon=x=>{const gap=x-last;if(gap>iv*1.5)qc.dropped+=Math.round(gap/iv)-1;last=x};
+    tt=setTimeout(()=>fin(null,null,'timeout'),COMMON.timeout_ms[tr.type])}))},COMMON.fixation_ms);
+})}
+function frameLoop(ts){if(!S.running)return;S.frameMon&&S.frameMon(ts);requestAnimationFrame(frameLoop)}
+const okSvg=ok=>`<svg class="pfb" viewBox="0 0 120 120">${ok?'<circle cx="60" cy="60" r="56" fill="#8cc63f"/><path d="M34 62l17 17 36-38" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="60" cy="60" r="56" fill="#d8312b"/><path d="M40 40l40 40M80 40l-40 40" stroke="#fff" stroke-width="12" stroke-linecap="round"/>'}</svg>`;
+async function startAssessment(){
+  const wz=S.wz,p=PR[wz.proto],part=S.db.participants.find(x=>x.participant_id===wz.pid),order={fc:['feature','conjunction'],cf:['conjunction','feature'],f:['feature'],c:['conjunction']}[wz.tasks];
+  const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;let seqs;
+  try{seqs=order.map((ty,k)=>buildSequence(p,ty,seed+k))}catch(err){modal(`<p>${esc(String(err.message))}</p>`,[['x','OK']]);return}
+  const ov=$('#run');S.it=IT[wz.ilang];S.running=true;if(DESK)DESK.sessionState(true);ov.hidden=false;ov.dir=S.it.dir;ov.lang=wz.ilang;fitField();
+  try{await ov.requestFullscreen?.()}catch(e){}await sleep(150);fitField();S.hz=await measureHz()||S.hz;
+  const fb=$('#fieldbox'),ses={session_id:'S-'+Date.now().toString(36).toUpperCase(),participant_id:part.participant_id,date:Date.now(),start_time:Date.now(),end_time:null,status:'in_progress',protocol_id:p.protocol_id,protocol_version:p.protocol_version,stimulus_set_version:STIM.version,tasks:order,trial_sequence_id:seed,examiner_id:S.op.id,researcher_comments:wz.note,software_version:SW,
+    instr_lang:wz.ilang,instr_version:wz.iver,test_number:S.db.sessions.filter(s=>s.participant_id===part.participant_id).length+1,age_at_test:ageOf(part.dob)??part.age,diagnosis_at_test:part.diagnosis,
+    device_info:{os:S.info?S.info.os:((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||''),ua:navigator.userAgent.slice(0,140),screen:`${screen.width}×${screen.height}`,viewport:`${innerWidth}×${innerHeight}`,dpr:devicePixelRatio,hz:S.hz,field:`${fb.clientWidth}×${fb.clientHeight}`},practice:[],qc_events:[],behaviour:[],trials:[]};
+  S.ses=ses;S.db.sessions.push(ses);log('session started',`${ses.session_id} ${part.participant_id} ${p.protocol_id}`);save();requestAnimationFrame(frameLoop);
+  const it=S.it,ver=it[wz.iver],X=it;let aborted=false;
+  const abortFlow=async(tr)=>{pmsg(`<h2>${esc(X.paused)}</h2>`,X.exQ);const k=await waitKeys(['abort','next']);if(k==='abort'){if(tr)ses.trials.push({...record(tr,ses.trials.length,null,null,'session_abort',{})});aborted=true;return true}return false};
+  const examStep=async(html,ex)=>{pmsg(html,ex||X.ex5);for(;;){const k=await waitKeys(['next','abort']);if(k==='next')return true;if(await abortFlow(null))return false;pmsg(html,ex||X.ex5)}};
+  const legend=ty=>`<div class="keys">${icon(STIM.tasks[ty].target)}<span style="font-size:28px">≠</span>${STIM.tasks[ty].distractors.map(icon).join('')}</div>`;
+  main:{
+    if(!await examStep(`<h2>${esc(ver.main)}</h2><p>${esc(ver.how)}</p>${keysHtml()}`))break main;
+    pmsg(`<h2>${esc(X.keyCheck)}</h2><p>${esc(X.pressR)}</p>${keysHtml()}`,'');{const k=await waitKeys(['ArrowRight','abort']);if(k==='abort'&&await abortFlow(null))break main}
+    pmsg(`<h2>${esc(X.keyCheck)}</h2><p>${esc(X.pressL)}</p>${keysHtml('ArrowRight')}`,'');{const k=await waitKeys(['ArrowLeft','abort']);if(k==='abort'&&await abortFlow(null))break main}
+    pmsg(`<h2>${esc(X.keyCheck)}</h2>${keysHtml('ArrowLeft')}`,'');await sleep(600);
+    for(let ti=0;ti<order.length;ti++){const ty=order[ti],seq=seqs[ti],pr={task:ty,attempts:[]};ses.practice.push(pr);
+      if(!await examStep(`<h2>${esc(ver.main)}</h2><p>${esc(it[ty])}</p>${legend(ty)}<p>${esc(X.practice)}</p>`))break main;
+      for(let att=0;att<=p.practice.max_repeats;att++){
+        const set=practiceSet(p,ty,seed+100+ti*10+att);let ok=0;
+        for(let i=0;i<set.length;i++){const r=await trial(set[i],i,true);if(r.abort){if(await abortFlow(null))break main;i--;continue}if(r.error_type==='correct')ok++;pmsg('');$('#field').innerHTML='';$('#pmsg').hidden=false;$('#pmsg').innerHTML=okSvg(r.error_type==='correct');await sleep(600)}
+        const acc=Math.round(100*ok/set.length);pr.attempts.push(acc);save();
+        const canRepeat=acc<p.practice.pass_pct&&att<p.practice.max_repeats;
+        pmsg(`<h2>${esc(X.pAcc)}: <span dir="ltr">${acc}%</span></h2>`,canRepeat?X.exR:X.ex5);
+        const k=await waitKeys(canRepeat?['next','repeat','abort']:['next','abort']);if(k==='abort'){if(await abortFlow(null))break main;att--;continue}if(k!=='repeat')break}
+      if(!await examStep(`<h2>${esc(X.ready)}</h2><p>${esc(X.readySub)}</p>`))break main;
+      for(let i=0;i<seq.length;i++){
+        if(i>0&&seq[i].block_id!==seq[i-1].block_id){pmsg(`<h2>${esc(X.brk)}</h2><p>${esc(X.brkSub)}</p>`,X.exS);for(;;){const k=await waitKeys(['resume','abort']);if(k==='resume')break;if(await abortFlow(null))break main;pmsg(`<h2>${esc(X.brk)}</h2>`,X.exS)}}
+        $('#exam').textContent='';const r=await trial(seq[i],ses.trials.length,false);
+        if(r.abort){if(await abortFlow(r.tr))break main;i--;continue}
+        ses.trials.push(r);save();
+      }
+    }
+  }
+  ses.end_time=Date.now();ses.status=aborted?'aborted':'completed';log('session '+ses.status,`${ses.session_id}, ${ses.trials.length} trials`);await save();
+  await examStep(`<h2>${esc(X.thanks)}</h2>`);
+  S.running=false;S.onKey=null;if(DESK)DESK.sessionState(false);try{document.fullscreenElement&&await document.exitFullscreen()}catch(e){}
+  ov.hidden=true;S.last=Date.now();S.wz=null;S.tab='results';S.sel=ses.session_id;render();
+}
+window.addEventListener('blur',()=>{if(S.running&&S.ses){S.ses.qc_events.push({t:Date.now(),type:'focus_lost',trial:S.ses.trials.length+1});if(S.curQc)S.curQc.focus=true}});
+document.addEventListener('visibilitychange',()=>{if(S.running&&S.ses&&document.hidden){S.ses.qc_events.push({t:Date.now(),type:'focus_lost',trial:S.ses.trials.length+1});if(S.curQc)S.curQc.focus=true}});
+window.addEventListener('resize',()=>{if(S.running&&S.ses){S.ses.qc_events.push({t:Date.now(),type:'resize',trial:S.ses.trials.length+1});fitField()}});
+
+/* ================= events ================= */
+document.addEventListener('keydown',e=>{S.last=Date.now();if(!S.running)return;e.preventDefault();if(e.repeat)return;const k=keyName(e);if(k!=='mod'&&S.onKey)S.onKey(k,e)},true);
+document.addEventListener('pointerdown',()=>S.last=Date.now());
+document.addEventListener('click',async e=>{
+  const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;S.sel=null;S.selP=null;render();return}
+  const a=e.target.closest('[data-act]');if(!a||!S.db)return;const act=a.dataset.act,id=a.dataset.id,wz=S.wz;
+  if(act==='pickP'){wz.pid=id;render()}
+  else if(act==='wzNext'){wz.step++;render();scrollTo(0,0)}
+  else if(act==='wzBack'){wz.step--;render()}
+  else if(act==='pickProto'){wz.proto=id;render()}
+  else if(act==='pickTasks'){wz.tasks=id;render()}
+  else if(act==='start')startAssessment();
+  else if(act==='goAssess'){S.tab='assess';S.wz=null;render()}
+  else if(act==='assessP'){S.tab='assess';S.wz=newWz();S.wz.pid=id;S.wz.step=2;render()}
+  else if(act==='openP'){S.selP=id;render()}
+  else if(act==='backP'){S.selP=null;render()}
+  else if(act==='openS'){S.tab='results';S.sel=id;render();scrollTo(0,0)}
+  else if(act==='backR'){S.sel=null;render()}
+  else if(act==='csv'||act==='sum'){const s=S.db.sessions.find(x=>x.session_id===S.sel),txt=act==='csv'?csvTrials(s):csvSum(s);log('export',`${s.session_id} ${act}`);save();if(DESK){const f=await DESK.saveFile(`${s.participant_id}_${s.session_id}_${act==='csv'?'trials':'summary'}.csv`,txt);if(f)toast(t('saved')+': '+f)}else copy(txt)}
+  else if(act==='pdf'&&DESK){const s=S.db.sessions.find(x=>x.session_id===S.sel),ds=[...document.querySelectorAll('details')],was=ds.map(d=>d.open);ds.forEach(d=>d.open=true);log('export',`${s.session_id} pdf`);save();try{const f=await DESK.savePdf(`${s.participant_id}_${s.session_id}_report.pdf`);if(f)toast(t('saved')+': '+f)}finally{ds.forEach((d,i)=>d.open=was[i])}}
+  else if(act==='openData'&&DESK)DESK.openFolder('data');
+  else if(act==='openExp'&&DESK)DESK.openFolder('exports');
+  else if(act==='checks'){S.checks=null;render();runChecks()}
+  else if(act==='copyProto')copy(JSON.stringify(PROTOCOLS,null,2));
+  else if(act==='copyStim')copy(JSON.stringify(STIM,null,2));
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.id==='npForm'){const wz=S.wz,v=k=>$('#'+k).value.trim(),np={participant_id:v('np_id').toUpperCase(),dob:v('np_dob'),gender:v('np_gender'),group:v('np_group'),diagnosis:v('np_diag'),diag_other:v('np_other'),comments:v('np_comments')},err={};
+    if(!/^[A-Z]{2,5}-\d{3,6}$/.test(np.participant_id))err.np_id='ONO-0001';else if(S.db.participants.some(p=>p.participant_id===np.participant_id))err.np_id=t('idTaken');
+    if(!np.dob||ageOf(np.dob)<2)err.np_dob=t('required');['gender','group'].forEach(k=>{if(!np[k])err['np_'+k]=t('required')});if(!np.diagnosis)err.np_diag=t('required');
+    wz.np=np;wz.err=err;if(Object.keys(err).length){render();return}
+    S.db.participants.push({...np,age:ageOf(np.dob),created:Date.now()});log('participant added',np.participant_id);save();wz.pid=np.participant_id;wz.np=newWz().np;wz.err={};render()}
+  else if(f.id==='behForm'){const s=S.db.sessions.find(x=>x.session_id===S.sel);s.behaviour=[...f.querySelectorAll('[name=beh]:checked')].map(x=>x.value);s.researcher_comments=$('#r_note').value;log('notes saved',s.session_id);save();toast(t('saved'))}
+  else if(f.id==='loginForm')doLogin();
+});
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='pq'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#pq');q.focus();q.setSelectionRange(pos,pos)}else if(id==='w_note'&&S.wz)S.wz.note=e.target.value});
+document.addEventListener('change',e=>{const id=e.target.id,wz=S.wz;if(!wz)return;
+  if(id==='np_diag'){wz.np.diagnosis=e.target.value;$('#np_otherL').hidden=e.target.value!=='other'}
+  else if(id==='w_ilang'){wz.ilang=e.target.value;render()}else if(id==='w_iver'){wz.iver=e.target.value;render()}else if(id==='w_quiet'){wz.quiet=e.target.checked;render()}});
+async function doLogin(){$('#loginErr').textContent='';try{await unlock($('#opSel').value,$('#pinIn').value);$('#pinIn').value='';
+  S.recovered=0;S.db.sessions.forEach(s=>{if(s.status==='in_progress'){s.status='incomplete';s.end_time=s.end_time||Date.now();S.recovered++;S.db.audit.unshift({t:Date.now(),who:'system',a:'session recovered as incomplete',d:s.session_id})}});
+  S.last=Date.now();log('sign in',S.op.role);save();const h=location.hash.slice(1);S.tab=TABS.includes(h)?h:'assess';S.wz=null;render();runChecks()}catch(err){console.error(err);$('#loginErr').textContent=t('wrongPin')}}
+function lock(){if(S.running)return;if(S.op)log('locked');save().then(()=>{S.key=null;S.db=null;S.op=null;S.sel=null;S.wz=null;renderLogin()})}
+$('#lockBtn').onclick=lock;
+const flip=()=>{lang=lang==='he'?'en':'he';try{localStorage.setItem('vissta.lang',lang)}catch(e){}S.db?render():renderLogin()};
+$('#langBtn').onclick=flip;$('#langBtn2').onclick=flip;
+setInterval(()=>{if(S.op&&!S.running&&Date.now()-S.last>10*60000)lock()},15000);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.db&&!S.running&&TABS.includes(h)&&h!==S.tab){S.tab=h;S.sel=null;render()}});
+(async function boot(){applyLang();if(DESK){try{S.info=await DESK.info()}catch(e){}}if(hasCrypto){S.vault=await readVault();if(!S.vault||!S.vault.ct)await createVault()}renderLogin()})();
+}
+</script>
+</body>
+</html>
