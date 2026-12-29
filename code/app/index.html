@@ -79,6 +79,14 @@ textarea{padding:10px 12px;min-height:90px;resize:vertical}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
 .lock{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
 .banner{border:1px solid var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--bg));border-radius:12px;padding:12px 16px;margin-bottom:18px}
+.pick.dis{opacity:.6;cursor:not-allowed;border-style:dashed;background:var(--panel)}
+.zgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.zcell{border:1px solid var(--line);border-radius:8px;padding:10px 6px;display:grid;justify-items:center;align-content:center;text-align:center;min-height:104px}.zcell b{font-size:20px}.zn{font-size:12px;color:var(--mute)}
+.rtabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:10px}.rtab{border:0;background:none;padding:10px 12px;cursor:pointer;color:var(--mute);font-weight:500;border-bottom:3px solid transparent}.rtab[aria-selected=true]{color:var(--ink);border-color:var(--lime)}
+.banner.okb{border-color:var(--ok);color:var(--ink);background:color-mix(in srgb,var(--ok) 8%,var(--bg))}.banner a{color:var(--blue)}
+.donebox{max-width:640px;margin:6vh auto;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(28px,5vw,56px)}.donebox h1{font-size:clamp(30px,4vw,42px);margin:14px 0 8px}.donebox p{font-size:18px;margin:0 0 10px}
+.btn.big{min-height:54px;font-size:18px;padding:0 28px}
+.bigscore{font-size:clamp(56px,9vw,96px);font-weight:700;color:var(--blue);line-height:1.05;margin-top:12px}
+.runmsg .bigscore,.pmsg .bigscore{color:#0b65a8}
 dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0}dl.kv dt{color:var(--mute);font-size:14px}dl.kv dd{margin:0}
 @media(max-width:860px){.grid2,.grid2e,.grid3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.top .sub{display:none}}
@@ -118,7 +126,7 @@ dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;
 </div>
 
 <style>
-.run{position:fixed;inset:0;z-index:50;background:#e8ecef;user-select:none;-webkit-user-select:none;cursor:none;display:grid;place-items:center}
+.run{position:fixed;inset:0;z-index:50;background:#e8ecef;user-select:none;-webkit-user-select:none;cursor:none;display:grid;justify-items:center;align-content:start;padding-top:12px}
 .run.cursor{cursor:default}
 .fieldbox{position:relative;background:#f7f8f9;box-shadow:0 0 0 1px #d0d7dd}
 .fieldbox>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -130,7 +138,8 @@ dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;
 .key{display:grid;justify-items:center;gap:8px;font-size:clamp(16px,1.8vw,22px)}
 .key i{display:grid;place-items:center;width:84px;height:84px;border-radius:14px;border:3px solid #24323d;font-style:normal;font-size:44px;background:#fff}
 .key.hit i{background:var(--lime)}
-.exam{position:absolute;bottom:10px;inset-inline:0;text-align:center;font-size:13px;color:#8a98a4}
+.exam{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:clamp(17px,1.6vw,21px);font-weight:500;color:#1f2f3a;background:#fff;border:2px solid #9fb1be;border-radius:99px;padding:5px 20px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.exam:empty{display:none}
 .remind{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff3cd;color:#5c4400;border-radius:99px;padding:8px 20px;font-size:18px;z-index:2}
 .pfb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px}
 </style>
@@ -152,17 +161,17 @@ dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const K='vissta.proto.v2',SW='0.2.0';
+const K='vissta.proto.v2',SW='0.3.2';
 const DESK=window.vissta||null; /* present when running as the desktop app */
 
 /* ================= UI language (instruction texts are separate, below) ================= */
 const L={en:{assess:'New assessment',participants:'Participants',results:'Results',system:'System',appSub:'Visual Spatial Search Task',examiner:'Examiner',pin:'PIN',next:'Next',back:'Back',lock:'Lock',demoPins:'Prototype sample examiners: Dr. Admin PIN 1234, Examiner PIN 0000',wrongPin:'Wrong PIN',
-s1:'Participant',s2:'Test',s3:'Settings and checks',chooseP:'Choose an existing participant',newP:'New participant',searchId:'Search by participant ID',selected:'Selected',none:'None',noName:'No names or ID numbers are stored. The participant ID links all sessions of the same person.',
+s1:'Participant',s2:'Test',s3:'Settings and checks',chooseP:'Choose an existing participant',newP:'New participant',searchId:'Search by ID or name',selected:'Selected',none:'None',noName:'Names are stored encrypted and shown short, like "M. Ali". They never appear in CSV exports. The participant ID links all sessions of the same person.',
 pid:'Participant ID',dob:'Date of birth',age:'Age',gender:'Gender',group:'Group',diag:'Clinical diagnosis',comments:'Comments',female:'Female',male:'Male',other:'Other',control:'Control',clinical:'Clinical',
 d_none:'No diagnosis',d_adhd:'ADHD',d_stroke:'Stroke',d_tbi:'Traumatic brain injury',d_cog:'Cognitive decline',d_other:'Other',diagOther:'Diagnosis, other',saveP:'Save participant',required:'Required',idTaken:'This ID already exists',sessionsN:'sessions',
-protocol:'Protocol',tasks:'Tasks in this session',t_fc:'Feature, then Conjunction',t_cf:'Conjunction, then Feature',t_f:'Feature only',t_c:'Conjunction only',locked:'Locked by protocol',loads:'Load levels (items on screen)',trialsTask:'Trials per task',blocks:'Structure',blocks3:'3 blocks of 64, break between blocks',blocks1:'Continuous, no breaks',fixation:'Fixation',timeout:'Response time limit',presence:'Target present : absent',zones:'Screen zones',maxRun:'Max same in a row',keysL:'Response keys',keyMap:'Right arrow = target present, Left arrow = absent',practiceL:'Practice',practiceV:'10 trials, visual feedback, one repeat if under 70%',estTime:'Estimated time',min:'min',
+protocol:'Protocol',tasks:'Tasks in this session',t_fc:'Feature, then Conjunction',t_cf:'Conjunction, then Feature',t_f:'Feature only',t_c:'Conjunction only',locked:'Locked by protocol',loads:'Load levels (items on screen)',trialsTask:'Trials per task',blocks:'Structure',blocks3:'3 blocks of 64, break between blocks',blocks1:'Continuous, no breaks',fixation:'Fixation',timeout:'Response time limit',presence:'Target present : absent',zones:'Screen zones',maxRun:'Max same in a row',keysL:'Response keys',keyMap:'Left = Yes (target present), Right = No (absent)',practiceL:'Practice',practiceV:'10 trials, visual feedback, one repeat if under 70%',recommended:'Recommended',estTime:'Estimated time',min:'min',
 instrLang:'Instruction language',instrVer:'Instruction version',adult:'Adults',child:'Children',notAvail:'approved text not supplied yet',preview:'Instruction preview',draftText:'Draft wording. The research team will supply the approved text.',
-sesDetails:'Session details',date:'Date',testNo:'Test number',ageAt:'Age at test',sesNote:'Examiner note',checks:'Pre-run checks',quiet:'Quiet mode is on: notifications and sounds from other apps are off',examKeys:'Examiner keys',k5:'5 (top row): continue instruction screens',kq:'Ctrl+Q: stop the session',ks:'Ctrl+S: continue after a break',start:'Start assessment',
+sesDetails:'Session details',date:'Date',testNo:'Test number',ageAt:'Age at test',sesNote:'Examiner note',checks:'Pre-run checks',quiet:'Quiet mode is on: notifications and sounds from other apps are off',examKeys:'Examiner keys',k5:'Space bar: continue instruction screens',kq:'Ctrl+Q: stop the session',ks:'Ctrl+S: continue after a break',start:'Start assessment',
 cScreen:'Screen resolution',cHz:'Refresh rate',cTimer:'Timer resolution',cStim:'Stimuli loaded',cStore:'Encrypted storage',cFs:'Full screen',
 recovered:'A session was interrupted unexpectedly. It was saved as incomplete and was not continued.',
 status:'Status',completed:'Completed',incomplete:'Incomplete',aborted:'Aborted',trials:'Trials',accuracy:'Accuracy',correct:'Correct',errors:'Errors',noResp:'No response',misses:'Misses',fas:'False alarms',meanRt:'Mean RT',medRt:'Median RT',rtCorrect:'RT correct',rtError:'RT error',allSessions:'All sessions',noSessions:'No sessions yet',
@@ -176,14 +185,25 @@ how:'How the system runs',flow:'One session, start to finish',modules:'Three mod
 st1:'Examiner signs in',st2:'Participant',st3:'Protocol and tasks',st4:'Language, checks, quiet mode',st5:'Instructions, key check, practice',st6:'192 trials per task, saved one by one',st7:'Report and CSV export',
 mA:'Assessment engine',mAd:'Pseudo-randomization, stimulus drawing, timing, keys, practice, blocks, QC events',mB:'Data, security and scoring',mBd:'Encrypted storage, participant IDs, sessions and trials, scoring, CSV, audit log',mC:'Examiner app and deployment',mCd:'Guided flow, report screens, languages, pre-run checks, installer',
 o1:'Screen standard',o1d:'Stimuli are drawn in a fixed 16:9 field scaled to the screen; resolution and size are saved with each session.',o2:'Participant ID scheme',o2d:'Site code plus a running number (ONO-0001), editable. The last-4-ID-digits idea is not used.',o3:'Minimum valid RT',o3d:'Responses under 150 ms are kept but flagged as anticipatory. Not excluded.',o4:'Behaviour form',o4d:'Checklist plus free note, linked to the session ID.',o5:'Architecture',o5d:'Local-first app; cloud sync later. The assessment never depends on a network.',
-reportT:'Session report',saveCsv:'Save trials CSV',saveSum:'Save summary CSV',savePdf:'Save PDF report',exportNoteD:'Files are saved to Documents\\VISSTA by default. CSV files open in Excel.',openData:'Open data folder',openExp:'Open exports folder',participant:'Participant',examinerL:'Examiner'},
+fname:'First name',lname:'Last name',fullName:'Full name',name:'Name',d_dementia:'Dementia',inDev:'in development',inDevNote:'Shown so you can see it is planned. Not available yet.',
+stdSettings:'Recommended settings',unlock:'Unlock (admin)',relock:'Restore recommended',nonStd:'Non-standard settings',nonStdNote:'This session used settings that differ from the recommended ones.',adminEdit:'Only an admin can change these settings. Every change is marked on the report.',
+order:'Screen order',ordRandom:'Random',ordFixed:'Fixed (same for every participant)',screensN:'Screens per condition',fullSet:'Full set',afterResp:'Screen changes',aNext:'After a response',aWait:'Only after the full time',sound:'Sound',off:'Off',tF:'Exposure time, Feature (ms)',tC:'Exposure time, Conjunction (ms)',gap:'Gap between screens (ms)',
+keysTitle:'Response keys',kArrows:'Arrow keys',kMouse:'Mouse buttons',kCustom:'Keyboard keys',yesKey:'"Yes": target present',noKey:'"No": target absent',pressKeyNow:'Press a key…',keyBad:'Choose two different keys. Space, R and Esc are reserved for the examiner.',mL:'Left mouse button',mR:'Right mouse button',inputL:'Response input',
+showScore:'Show the participant the results summary at the end',psRt:'Average response time, correct answers',psTitle:'Your results',doneT:'Session complete',doneSub:'The test is complete. Thank you for taking part.',yourScore:'Correct answers',duration:'Duration',clinView:'Clinician view',enterPin:'Enter your PIN to open the full report.',open:'Open',dlSummary:'Download summary PDF',
+pdfT:'Download PDF',pdfType:'Report type',pPatient:'Patient summary (no name, minimal)',pSummary:'Examiner summary',pFull:'Full report with raw data',optHeader:'Header details (ID, session number, date, condition)',optGraphs:'Graphs',optName:'Full name (examiner copy only)',makePdf:'Create PDF',saveAs:'Save as…',
+autoSaved:'Report saved automatically',openPdf:'Open PDF',showFolder:'Show in folder',notGot:'Didn\'t get it?',dlAgain:'Download again',pdfDeskOnly:'PDF reports are created in the desktop app.',pdfSaved:'PDF saved',pdfFail:'The PDF could not be created.',openReports:'Open reports folder',
+rt_zone:'Screen areas',rt_load:'Distractors',rt_type:'Condition',rt_pres:'Target presence',rt_comb:'Combined',area:'Area',
+Z1:'Upper left, outer',Z2:'Upper left, inner',Z3:'Upper right, inner',Z4:'Upper right, outer',Z5:'Lower left, outer',Z6:'Lower left, inner',Z7:'Lower right, inner',Z8:'Lower right, outer',
+compareT:'Progress over time',cmpAcc:'Accuracy (%)',cmpRt:'Mean RT, correct (ms)',session:'Session',noCompare:'At least two completed sessions are needed for a comparison.',
+patientSummary:'Session summary',rawData:'Raw data, every screen',result:'Result',key:'Key',summaryFor:'Summary',condition:'Condition',settingsL:'Settings',standard:'Standard',
+newAgain:'Start a new assessment',sameP:'New assessment, same participant',reportT:'Session report',saveCsv:'Save trials CSV',saveSum:'Save summary CSV',savePdf:'Save PDF report',exportNoteD:'Files are saved to Documents\\VISSTA by default. CSV files open in Excel.',openData:'Open data folder',openExp:'Open exports folder',participant:'Participant',examinerL:'Examiner'},
 he:{assess:'הערכה חדשה',participants:'נבדקים',results:'תוצאות',system:'מערכת',appSub:'משימת חיפוש מרחבי חזותי',examiner:'בודק/ת',pin:'קוד PIN',next:'הבא',back:'חזרה',lock:'נעילה',demoPins:'בודקים לדוגמה באב-הטיפוס: Dr. Admin קוד 1234, Examiner קוד 0000',wrongPin:'קוד שגוי',
-s1:'נבדק',s2:'מבחן',s3:'הגדרות ובדיקות',chooseP:'בחירת נבדק קיים',newP:'נבדק חדש',searchId:'חיפוש לפי מזהה נבדק',selected:'נבחר',none:'לא נבחר',noName:'לא נשמרים שמות או מספרי תעודת זהות. מזהה הנבדק מקשר בין כל המפגשים של אותו אדם.',
+s1:'נבדק',s2:'מבחן',s3:'הגדרות ובדיקות',chooseP:'בחירת נבדק קיים',newP:'נבדק חדש',searchId:'חיפוש לפי מזהה או שם',selected:'נבחר',none:'לא נבחר',noName:'השמות נשמרים מוצפנים ומוצגים בקיצור, למשל "M. Ali". הם לא מופיעים בקובצי CSV. מזהה הנבדק מקשר בין כל המפגשים של אותו אדם.',
 pid:'מזהה נבדק',dob:'תאריך לידה',age:'גיל',gender:'מגדר',group:'קבוצה',diag:'אבחנה קלינית',comments:'הערות',female:'נקבה',male:'זכר',other:'אחר',control:'ביקורת',clinical:'קלינית',
-d_none:'ללא אבחנה',d_adhd:'הפרעת קשב (ADHD)',d_stroke:'שבץ',d_tbi:'פגיעת ראש טראומטית',d_cog:'ירידה קוגניטיבית',d_other:'אחר',diagOther:'אבחנה, אחר',saveP:'שמירת נבדק',required:'שדה חובה',idTaken:'המזהה הזה כבר קיים',sessionsN:'מפגשים',
-protocol:'פרוטוקול',tasks:'מטלות במפגש',t_fc:'Feature ואחריו Conjunction',t_cf:'Conjunction ואחריו Feature',t_f:'Feature בלבד',t_c:'Conjunction בלבד',locked:'נעול לפי הפרוטוקול',loads:'רמות עומס (פריטים במסך)',trialsTask:'ניסיונות לכל מטלה',blocks:'מבנה',blocks3:'3 בלוקים של 64, הפסקה בין בלוקים',blocks1:'ברצף, ללא הפסקות',fixation:'פיקסציה',timeout:'זמן תגובה מרבי',presence:'יחס מטרה קיימת : לא קיימת',zones:'אזורים במסך',maxRun:'מקסימום רצף זהה',keysL:'מקשי תגובה',keyMap:'חץ ימינה = יש מטרה, חץ שמאלה = אין מטרה',practiceL:'תרגול',practiceV:'10 ניסיונות, פידבק חזותי, חזרה אחת אם מתחת ל-70%',estTime:'זמן משוער',min:'דק׳',
+d_none:'ללא אבחנה',d_adhd:'הפרעת קשב (ADHD)',d_stroke:'אירוע מוחי',d_tbi:'פגיעת ראש טראומטית',d_cog:'ירידה קוגניטיבית',d_other:'אחר',diagOther:'אבחנה, אחר',saveP:'שמירת נבדק',required:'שדה חובה',idTaken:'המזהה הזה כבר קיים',sessionsN:'מפגשים',
+protocol:'פרוטוקול',tasks:'מטלות במפגש',t_fc:'Feature ואחריו Conjunction',t_cf:'Conjunction ואחריו Feature',t_f:'Feature בלבד',t_c:'Conjunction בלבד',locked:'נעול לפי הפרוטוקול',loads:'רמות עומס (פריטים במסך)',trialsTask:'ניסיונות לכל מטלה',blocks:'מבנה',blocks3:'3 בלוקים של 64, הפסקה בין בלוקים',blocks1:'ברצף, ללא הפסקות',fixation:'פיקסציה',timeout:'זמן תגובה מרבי',presence:'יחס מטרה קיימת : לא קיימת',zones:'אזורים במסך',maxRun:'מקסימום רצף זהה',keysL:'מקשי תגובה',keyMap:'שמאל = כן (יש מטרה), ימין = לא (אין מטרה)',practiceL:'תרגול',practiceV:'10 ניסיונות, פידבק חזותי, חזרה אחת אם מתחת ל-70%',recommended:'מומלץ',estTime:'זמן משוער',min:'דק׳',
 instrLang:'שפת ההוראות',instrVer:'גרסת ההוראות',adult:'מבוגרים',child:'ילדים',notAvail:'נוסח מאושר טרם סופק',preview:'תצוגה מקדימה של ההוראות',draftText:'נוסח טיוטה. צוות המחקר יספק את הנוסח המאושר.',
-sesDetails:'פרטי המפגש',date:'תאריך',testNo:'מספר בדיקה',ageAt:'גיל בבדיקה',sesNote:'הערת בודק/ת',checks:'בדיקות לפני הרצה',quiet:'מצב שקט מופעל: התראות וצלילים של אפליקציות אחרות כבויים',examKeys:'מקשי הבודק/ת',k5:'5 (בשורה העליונה): מעבר בין מסכי ההוראות',kq:'Ctrl+Q: עצירת המפגש',ks:'Ctrl+S: המשך אחרי הפסקה',start:'התחלת ההערכה',
+sesDetails:'פרטי המפגש',date:'תאריך',testNo:'מספר בדיקה',ageAt:'גיל בבדיקה',sesNote:'הערת בודק/ת',checks:'בדיקות לפני הרצה',quiet:'מצב שקט מופעל: התראות וצלילים של אפליקציות אחרות כבויים',examKeys:'מקשי הבודק/ת',k5:'מקש רווח: מעבר בין מסכי ההוראות',kq:'Ctrl+Q: עצירת המפגש',ks:'Ctrl+S: המשך אחרי הפסקה',start:'התחלת ההערכה',
 cScreen:'רזולוציית מסך',cHz:'קצב רענון',cTimer:'רזולוציית שעון',cStim:'גירויים נטענו',cStore:'אחסון מוצפן',cFs:'מסך מלא',
 recovered:'מפגש הופסק באופן לא צפוי. הוא נשמר כלא הושלם ולא הומשך.',
 status:'סטטוס',completed:'הושלם',incomplete:'לא הושלם',aborted:'הופסק',trials:'ניסיונות',accuracy:'דיוק',correct:'נכון',errors:'שגיאות',noResp:'ללא תגובה',misses:'החמצות',fas:'תגובות שווא',meanRt:'זמן תגובה ממוצע',medRt:'זמן תגובה חציוני',rtCorrect:'זמן תגובה, נכון',rtError:'זמן תגובה, שגוי',allSessions:'כל המפגשים',noSessions:'אין עדיין מפגשים',
@@ -197,25 +217,45 @@ how:'איך המערכת רצה',flow:'מפגש אחד, מתחילתו ועד ס
 st1:'כניסת בודק/ת',st2:'נבדק',st3:'פרוטוקול ומטלות',st4:'שפה, בדיקות, מצב שקט',st5:'הוראות, זיהוי מקשים, תרגול',st6:'192 ניסיונות לכל מטלה, כל אחד נשמר מיד',st7:'דוח וייצוא CSV',
 mA:'מנוע ההערכה',mAd:'פסאודו-רנדומיזציה, ציור גירויים, תזמון, מקשים, תרגול, בלוקים, אירועי בקרה',mB:'נתונים, אבטחה וחישוב',mBd:'אחסון מוצפן, מזהי נבדקים, מפגשים וניסיונות, חישוב, CSV, יומן ביקורת',mC:'אפליקציית הבודק והתקנה',mCd:'תהליך מודרך, מסכי דוח, שפות, בדיקות לפני הרצה, התקנה',
 o1:'סטנדרט תצוגה',o1d:'הגירויים מצוירים בשדה 16:9 קבוע שמותאם למסך; הרזולוציה והגודל נשמרים עם כל מפגש.',o2:'שיטת מזהה הנבדק',o2d:'קוד אתר ומספר רץ (ONO-0001), ניתן לעריכה. לא נעשה שימוש ב-4 ספרות של ת.ז.',o3:'זמן תגובה מינימלי תקף',o3d:'תגובות מתחת ל-150 ms נשמרות ומסומנות כתגובות מקדימות. הן לא מוחרגות.',o4:'טופס תיעוד התנהגותי',o4d:'רשימת סימון והערה חופשית, מקושרות למזהה המפגש.',o5:'ארכיטקטורה',o5d:'אפליקציה מקומית קודם, סנכרון לענן בהמשך. ההערכה לעולם לא תלויה ברשת.',
-reportT:'דוח מפגש',saveCsv:'שמירת CSV של ניסיונות',saveSum:'שמירת CSV של סיכום',savePdf:'שמירת דוח PDF',exportNoteD:'הקבצים נשמרים כברירת מחדל בתיקייה Documents\\VISSTA. קובצי CSV נפתחים ב-Excel.',openData:'פתיחת תיקיית הנתונים',openExp:'פתיחת תיקיית הייצוא',participant:'נבדק',examinerL:'בודק/ת'}};
+fname:'שם פרטי',lname:'שם משפחה',fullName:'שם מלא',name:'שם',d_dementia:'דמנציה',inDev:'בפיתוח',inDevNote:'מוצג כדי שיהיה ברור שזה בתכנון. עדיין לא זמין.',
+stdSettings:'הגדרות מומלצות',unlock:'פתיחה לעריכה (מנהל)',relock:'חזרה להגדרות המומלצות',nonStd:'הגדרות לא סטנדרטיות',nonStdNote:'במפגש הזה נעשה שימוש בהגדרות שונות מההגדרות המומלצות.',adminEdit:'רק מנהל יכול לשנות את ההגדרות. כל שינוי מסומן בדוח.',
+order:'סדר המסכים',ordRandom:'אקראי',ordFixed:'קבוע (זהה לכל הנבדקים)',screensN:'מסכים לכל תנאי',fullSet:'הסט המלא',afterResp:'החלפת מסך',aNext:'אחרי תגובה',aWait:'רק בסוף הזמן המלא',sound:'צליל',off:'כבוי',tF:'זמן חשיפה, Feature (ms)',tC:'זמן חשיפה, Conjunction (ms)',gap:'מרווח בין מסכים (ms)',
+keysTitle:'מקשי תגובה',kArrows:'מקשי חצים',kMouse:'לחצני עכבר',kCustom:'מקשי מקלדת',yesKey:'"כן": יש מטרה',noKey:'"לא": אין מטרה',pressKeyNow:'הקישו על מקש…',keyBad:'בחרו שני מקשים שונים. רווח, R ו-Esc שמורים לבודק/ת.',mL:'לחצן עכבר שמאלי',mR:'לחצן עכבר ימני',inputL:'אמצעי תגובה',
+showScore:'להציג לנבדק את סיכום התוצאות בסוף',psRt:'זמן תגובה ממוצע, תשובות נכונות',psTitle:'התוצאות שלך',doneT:'המפגש הסתיים',doneSub:'המבחן הסתיים. תודה על ההשתתפות.',yourScore:'תשובות נכונות',duration:'משך',clinView:'תצוגת קלינאי',enterPin:'הזינו את קוד ה-PIN כדי לפתוח את הדוח המלא.',open:'פתיחה',dlSummary:'הורדת סיכום PDF',
+pdfT:'הורדת PDF',pdfType:'סוג הדוח',pPatient:'סיכום למטופל (בלי שם, מינימלי)',pSummary:'סיכום לבודק/ת',pFull:'דוח מלא עם נתונים גולמיים',optHeader:'פרטי כותרת (מזהה, מספר מפגש, תאריך, תנאי)',optGraphs:'גרפים',optName:'שם מלא (לעותק הבודק/ת בלבד)',makePdf:'יצירת PDF',saveAs:'שמירה בשם…',
+autoSaved:'הדוח נשמר אוטומטית',openPdf:'פתיחת PDF',showFolder:'הצגה בתיקייה',notGot:'לא קיבלת?',dlAgain:'להורדה שוב',pdfDeskOnly:'דוחות PDF נוצרים באפליקציית המחשב.',pdfSaved:'ה-PDF נשמר',pdfFail:'לא ניתן היה ליצור את ה-PDF.',openReports:'פתיחת תיקיית הדוחות',
+rt_zone:'אזורי מסך',rt_load:'מסיחים',rt_type:'תנאי',rt_pres:'נוכחות מטרה',rt_comb:'משולב',area:'אזור',
+Z1:'שמאל עליון, חיצוני',Z2:'שמאל עליון, פנימי',Z3:'ימין עליון, פנימי',Z4:'ימין עליון, חיצוני',Z5:'שמאל תחתון, חיצוני',Z6:'שמאל תחתון, פנימי',Z7:'ימין תחתון, פנימי',Z8:'ימין תחתון, חיצוני',
+compareT:'מעקב לאורך זמן',cmpAcc:'דיוק (%)',cmpRt:'זמן תגובה ממוצע, נכון (ms)',session:'מפגש',noCompare:'כדי להשוות צריך לפחות שני מפגשים שהושלמו.',
+patientSummary:'סיכום המפגש',rawData:'נתונים גולמיים, כל מסך',result:'תוצאה',key:'מקש',summaryFor:'סיכום',condition:'תנאי',settingsL:'הגדרות',standard:'סטנדרטיות',
+newAgain:'התחלת הערכה חדשה',sameP:'הערכה חדשה לאותו נבדק',reportT:'דוח מפגש',saveCsv:'שמירת CSV של ניסיונות',saveSum:'שמירת CSV של סיכום',savePdf:'שמירת דוח PDF',exportNoteD:'הקבצים נשמרים כברירת מחדל בתיקייה Documents\\VISSTA. קובצי CSV נפתחים ב-Excel.',openData:'פתיחת תיקיית הנתונים',openExp:'פתיחת תיקיית הייצוא',participant:'נבדק',examinerL:'בודק/ת'}};
 let lang='he';try{lang=localStorage.getItem('vissta.lang')||'he'}catch(e){}
 const t=k=>(L[lang]&&L[lang][k])||L.en[k]||k;
 
 /* ================= protocol, stimuli, participant-facing texts: data, not code ================= */
-const COMMON={fixation_ms:300,timeout_ms:{feature:3000,conjunction:4500},repetitions:3,zones:8,target_present_ratio:.5,max_same_in_a_row:3,keys:{present:'ArrowRight',absent:'ArrowLeft'},examiner_keys:{next:'Digit5',abort:'Ctrl+Q',resume:'Ctrl+S'},practice:{trials:10,pass_pct:70,max_repeats:1,feedback:'visual'},anticipatory_ms:150};
+const COMMON={fixation_ms:300,timeout_ms:{feature:3000,conjunction:4500},repetitions:3,zones:8,target_present_ratio:.5,max_same_in_a_row:3,keys:{present:'ArrowLeft',absent:'ArrowRight'},screen_change:'after_response',sound:'off',order:'random',examiner_keys:{next:'Space',abort:'Ctrl+Q',resume:'Ctrl+S'},practice:{trials:10,pass_pct:70,max_repeats:1,feedback:'visual'},anticipatory_ms:150};
 const PROTOCOLS=[{protocol_id:'attention',protocol_version:'1.0.0',name:{en:'Attention (ADHD) protocol',he:'פרוטוקול הפרעת קשב'},loads:[4,8,16,32],blocks:3,block_size:64,...COMMON},
 {protocol_id:'acquired_injury',protocol_version:'1.0.0',name:{en:'Acquired brain injury protocol',he:'פרוטוקול פגיעות נרכשות'},loads:[4,8,12,24],blocks:1,block_size:192,...COMMON}];
 const PR=Object.fromEntries(PROTOCOLS.map(p=>[p.protocol_id,p]));
+/* planned protocols: shown in the app, but not available until the research team defines them */
+const DEV_PROTOCOLS=[{protocol_id:'dementia',name:{en:'Dementia protocol',he:'פרוטוקול דמנציה'}},{protocol_id:'stroke',name:{en:'Stroke protocol',he:'פרוטוקול אירוע מוחי'}}];
+/* response key sets. Yes (target present) = left, No (target absent) = right, as in the instructors' manual */
+const KEYSETS={arrows:{preset:'arrows',present:'ArrowLeft',absent:'ArrowRight'},mouse:{preset:'mouse',present:'Mouse0',absent:'Mouse2'},custom:{preset:'custom',present:'KeyZ',absent:'KeyM'}};
+const RESERVED=['Space','KeyR','Escape','Tab','Enter'];
+/* recommended session settings (instructors' manual, step 4) */
+const STD={fixation:300,tF:3000,tC:4500,screens:192,order:'random',after:'next'};
+const isStd=c=>Object.keys(STD).every(k=>c[k]===STD[k]);
+const FIXED_SEED=20261229;
 const STIM={stimulus_set:'basic_shapes',version:'1.0.0',items:[{stimulus_id:'red_circle',asset_path:'assets/red_circle.svg',visual_features:{color:'red',shape:'circle'},eligible_roles:['target']},{stimulus_id:'blue_circle',asset_path:'assets/blue_circle.svg',visual_features:{color:'blue',shape:'circle'},eligible_roles:['distractor']},{stimulus_id:'red_square',asset_path:'assets/red_square.svg',visual_features:{color:'red',shape:'square'},eligible_roles:['distractor']}],
 tasks:{feature:{target:'red_circle',distractors:['blue_circle']},conjunction:{target:'red_circle',distractors:['blue_circle','red_square']}}};
 const DRAWS={red_circle:['c','#d8312b'],blue_circle:['c','#2462c9'],red_square:['s','#d8312b']};
 const IT={ /* participant instruction texts: drafts until the research team supplies approved wording */
-he:{dir:'rtl',adult:{main:'בכל מסך חפשו את העיגול האדום.',how:'אם הוא מופיע, לחצו על החץ ימינה. אם הוא לא מופיע, לחצו על החץ שמאלה. ענו מהר ככל האפשר, אבל בדייקנות.'},child:{main:'חפשו את העיגול האדום!',how:'רואים אותו? לחצו על החץ ימינה. לא רואים? לחצו על החץ שמאלה. נסו להיות מהירים וגם מדויקים!'},
- feature:'הצורות האחרות הן עיגולים כחולים.',conjunction:'הצורות האחרות הן עיגולים כחולים וריבועים אדומים.',yes:'יש עיגול אדום',no:'אין עיגול אדום',pressR:'לחצו על החץ ימינה',pressL:'לחצו על החץ שמאלה',keyCheck:'בואו נכיר את המקשים',practice:'תרגול',ready:'מתחילים!',readySub:'מעכשיו לא יהיה משוב. ענו מהר ובדייקנות.',brk:'הפסקה',brkSub:'אפשר לנוח קצת.',thanks:'תודה רבה!',arrowsOnly:'יש להשתמש רק במקשי החיצים',
- ex5:'בודק/ת: מקש 5 להמשך',exS:'בודק/ת: Ctrl+S להמשך',exR:'בודק/ת: R לתרגול חוזר, 5 להמשך',exQ:'בודק/ת: Ctrl+Q שוב לסיום המפגש, 5 לחזרה (המסך יוצג שוב)',paused:'המפגש נעצר',pAcc:'דיוק בתרגול'},
-en:{dir:'ltr',adult:{main:'On each screen, look for the red circle.',how:'If it is there, press the RIGHT arrow. If it is not there, press the LEFT arrow. Answer as quickly and accurately as you can.'},child:{main:'Look for the red circle!',how:'Can you see it? Press the RIGHT arrow. Not there? Press the LEFT arrow. Be quick and careful!'},
- feature:'The other shapes are blue circles.',conjunction:'The other shapes are blue circles and red squares.',yes:'Red circle is there',no:'No red circle',pressR:'Press the RIGHT arrow',pressL:'Press the LEFT arrow',keyCheck:'Let\'s find the keys',practice:'Practice',ready:'Let\'s begin!',readySub:'From now on there is no feedback. Answer quickly and accurately.',brk:'Break',brkSub:'You can rest for a moment.',thanks:'Thank you!',arrowsOnly:'Please use only the arrow keys',
- ex5:'Examiner: press 5 to continue',exS:'Examiner: Ctrl+S to continue',exR:'Examiner: R to repeat practice, 5 to continue',exQ:'Examiner: Ctrl+Q again to end the session, 5 to go back (the screen repeats)',paused:'Session stopped',pAcc:'Practice accuracy'}};
+he:{dir:'rtl',adult:{main:'בכל מסך חפשו את העיגול האדום.',how:'אם הוא מופיע, לחצו {yes}. אם הוא לא מופיע, לחצו {no}. ענו מהר ככל האפשר, אבל בדייקנות.'},child:{main:'חפשו את העיגול האדום!',how:'רואים אותו? לחצו {yes}. לא רואים? לחצו {no}. נסו להיות מהירים וגם מדויקים!'},
+ feature:'הצורות האחרות הן עיגולים כחולים.',conjunction:'הצורות האחרות הן עיגולים כחולים וריבועים אדומים.',yes:'כן, יש עיגול אדום',no:'לא, אין עיגול אדום',press:'לחצו {k}',kp:{ArrowLeft:'על החץ שמאלה',ArrowRight:'על החץ ימינה',Mouse0:'על לחצן העכבר השמאלי',Mouse2:'על לחצן העכבר הימני',key:'על המקש {k}'},done:'כל הכבוד!',doneSub:'המבחן הסתיים. תודה רבה על ההשתתפות.',score:'תשובות נכונות',exEnd:'בודק/ת: מקש רווח לסיום',keyCheck:'בואו נכיר את המקשים',practice:'תרגול',ready:'מתחילים!',readySub:'מעכשיו לא יהיה משוב. ענו מהר ובדייקנות.',brk:'הפסקה',brkSub:'אפשר לנוח קצת.',thanks:'תודה רבה!',arrowsOnly:'יש להשתמש רק במקשי התשובה',
+ ex5:'בודק/ת: מקש רווח להמשך',exS:'בודק/ת: Ctrl+S להמשך',exR:'בודק/ת: R לתרגול חוזר, רווח להמשך',exQ:'בודק/ת: Ctrl+Q שוב לסיום המפגש, רווח לחזרה (המסך יוצג שוב)',paused:'המפגש נעצר',pAcc:'דיוק בתרגול'},
+en:{dir:'ltr',adult:{main:'On each screen, look for the red circle.',how:'If it is there, press {yes}. If it is not there, press {no}. Answer as quickly and accurately as you can.'},child:{main:'Look for the red circle!',how:'Can you see it? Press {yes}. Not there? Press {no}. Be quick and careful!'},
+ feature:'The other shapes are blue circles.',conjunction:'The other shapes are blue circles and red squares.',yes:'Yes, red circle',no:'No red circle',press:'Press {k}',kp:{ArrowLeft:'the LEFT arrow',ArrowRight:'the RIGHT arrow',Mouse0:'the LEFT mouse button',Mouse2:'the RIGHT mouse button',key:'the {k} key'},done:'Well done!',doneSub:'The test is complete. Thank you for taking part.',score:'Correct answers',exEnd:'Examiner: press Space to finish',keyCheck:'Let\'s find the keys',practice:'Practice',ready:'Let\'s begin!',readySub:'From now on there is no feedback. Answer quickly and accurately.',brk:'Break',brkSub:'You can rest for a moment.',thanks:'Thank you!',arrowsOnly:'Please use only the answer keys',
+ ex5:'Examiner: press Space to continue',exS:'Examiner: Ctrl+S to continue',exR:'Examiner: R to repeat practice, Space to continue',exQ:'Examiner: Ctrl+Q again to end the session, Space to go back (the screen repeats)',paused:'Session stopped',pAcc:'Practice accuracy'}};
 const INSTR_LANGS=[['he','עברית'],['en','English'],['ar','العربية'],['ru','Русский']];
 
 /* ================= pseudo-randomization ================= */
@@ -259,7 +299,7 @@ function score(trials){
 const ms=v=>v==null?'–':'⁦'+Math.round(v)+' ms⁩';const pc=v=>v==null?'–':'⁦'+Math.round(v)+'%⁩';
 
 /* ================= encrypted vault ================= */
-const S={db:null,key:null,vault:null,op:null,mem:false,tab:'assess',sel:null,checks:null,last:Date.now(),running:false,q:'',wz:null,recovered:0,hz:60};
+const S={db:null,key:null,vault:null,op:null,mem:false,tab:'assess',sel:null,checks:null,last:Date.now(),running:false,q:'',wz:null,recovered:0,hz:60,patient:null,autoPdf:{},rtab:'zone',km:KEYSETS.arrows,cfg:STD};
 const te=new TextEncoder(),td=new TextDecoder(),hasCrypto=!!(window.crypto&&crypto.subtle);
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -280,11 +320,12 @@ async function unlock(id,pin){
 function log(a,d){S.db.audit.unshift({t:Date.now(),who:S.op?S.op.id:'system',a,d:d||''});S.db.audit.length=Math.min(S.db.audit.length,500)}
 
 /* ================= trial record (spec section 9.3) ================= */
-function record(tr,i,resp,rt,reason,qc){
-  const meaning=resp==='ArrowRight'?'target_present':resp==='ArrowLeft'?'target_absent':null,corr=meaning?(meaning==='target_present')===tr.tp:null;
+function record(tr,i,resp,rt,reason,qc,km,cfg){
+  km=km||KEYSETS.arrows;cfg=cfg||STD;
+  const meaning=resp&&resp===km.present?'target_present':resp&&resp===km.absent?'target_absent':null,corr=meaning?(meaning==='target_present')===tr.tp:null;
   const et=!meaning?'no_response':corr?'correct':tr.tp?'miss':'false_alarm';
-  return{trial_index:i+1,block_id:tr.block_id,search_type:tr.type,target_present:tr.tp,load_level:tr.load,fixation_duration_ms:COMMON.fixation_ms,distractor_count:tr.tp?tr.load-1:tr.load,target_id:tr.tp?'red_circle':null,target_location:tr.zone,
-  stimulus_ids:tr.items.map(x=>x.id),timeout_ms:COMMON.timeout_ms[tr.type],response_key:resp||null,response_meaning:meaning,rt_ms:rt==null?null:Math.round(rt*10)/10,correct:corr,error_type:reason==='session_abort'?'no_response':et,trial_end_reason:reason,
+  return{trial_index:i+1,block_id:tr.block_id,search_type:tr.type,target_present:tr.tp,load_level:tr.load,fixation_duration_ms:cfg.fixation,distractor_count:tr.tp?tr.load-1:tr.load,target_id:tr.tp?'red_circle':null,target_location:tr.zone,
+  stimulus_ids:tr.items.map(x=>x.id),timeout_ms:tr.type==='feature'?cfg.tF:cfg.tC,target_area:tr.zone?L.en['Z'+tr.zone]:null,response_key:resp||null,response_meaning:meaning,rt_ms:rt==null?null:Math.round(rt*10)/10,correct:corr,error_type:reason==='session_abort'?'no_response':et,trial_end_reason:reason,
   anticipatory:rt!=null&&rt<COMMON.anticipatory_ms,dropped_frames:qc.dropped||0,focus_lost:!!qc.focus};
 }
 
@@ -293,16 +334,16 @@ function simSession(r,p,proto,tasks,daysAgo,prof,testNo){
   const g=()=>{let u=0;for(let i=0;i<6;i++)u+=r();return u-3},start=Date.now()-daysAgo*86400000,seed=Math.floor(r()*1e9),trials=[];
   tasks.forEach((ty,k)=>buildSequence(proto,ty,seed+k).forEach(tr=>{
     const base=ty==='feature'?(tr.tp?480+3*tr.load:540+6*tr.load):(tr.tp?560+22*tr.load:640+44*tr.load);let rt=(base+g()*110)*prof.k+prof.add;
-    let resp=tr.tp?'ArrowRight':'ArrowLeft';if(r()<.02+prof.err+(ty==='conjunction'?tr.load*.002:0))resp=tr.tp?'ArrowLeft':'ArrowRight';
+    let resp=tr.tp?'ArrowLeft':'ArrowRight';if(r()<.02+prof.err+(ty==='conjunction'?tr.load*.002:0))resp=tr.tp?'ArrowRight':'ArrowLeft';
     if(rt>COMMON.timeout_ms[ty]||r()<prof.nr)trials.push(record(tr,trials.length,null,null,'timeout',{}));else trials.push(record(tr,trials.length,resp,rt,'response',{}))}));
-  return{session_id:'S-'+start.toString(36).toUpperCase(),participant_id:p.participant_id,date:start,start_time:start,end_time:start+trials.length*1350,status:'completed',protocol_id:proto.protocol_id,protocol_version:proto.protocol_version,stimulus_set_version:STIM.version,tasks,trial_sequence_id:seed,examiner_id:'exam1',researcher_comments:'',software_version:SW,
+  return{session_id:'S-'+start.toString(36).toUpperCase(),participant_id:p.participant_id,date:start,start_time:start,end_time:start+trials.length*1350,status:'completed',protocol_id:proto.protocol_id,protocol_version:proto.protocol_version,stimulus_set_version:STIM.version,tasks,trial_sequence_id:seed,examiner_id:'exam1',researcher_comments:'',software_version:SW,settings:{...STD},settings_modified:false,response_keys:{...KEYSETS.arrows},show_score:true,
   instr_lang:'he',instr_version:p.age<18?'child':'adult',test_number:testNo,age_at_test:p.age,diagnosis_at_test:p.diagnosis,device_info:{os:'Windows 11',screen:'1920×1080',viewport:'1920×1080',dpr:1,hz:60,field:'1920×1080'},
   practice:tasks.map(ty=>({task:ty,attempts:[80+Math.round(r()*20)]})),qc_events:[],behaviour:[],trials,sample:true};
 }
 function seed(){
-  const r=rng(11),db={v:2,participants:[],sessions:[],audit:[],site:'ONO'};
-  const P=[['ONO-0001','2016-03-14',10,'male','clinical','adhd'],['ONO-0002','2015-09-02',11,'female','control','none'],['ONO-0003','1958-06-20',68,'male','clinical','stroke'],['ONO-0004','1951-01-11',75,'female','clinical','cog']];
-  P.forEach(([id,dob,age,gender,group,diagnosis])=>db.participants.push({participant_id:id,dob,age,gender,group,diagnosis,diag_other:'',comments:'',created:Date.now()-86400000*45}));
+  const r=rng(11),db={v:3,participants:[],sessions:[],audit:[],site:'ONO'};
+  const P=[['ONO-0001','2016-03-14',10,'male','clinical','adhd','Yonatan','Levi'],['ONO-0002','2015-09-02',11,'female','control','none','Noa','Cohen'],['ONO-0003','1958-06-20',68,'male','clinical','stroke','Avraham','Mizrahi'],['ONO-0004','1951-01-11',75,'female','clinical','dementia','Rivka','Peretz']];
+  P.forEach(([id,dob,age,gender,group,diagnosis,first_name,last_name])=>db.participants.push({participant_id:id,first_name,last_name,dob,age,gender,group,diagnosis,diag_other:'',comments:'',created:Date.now()-86400000*45}));
   const pr={'ONO-0001':{k:1.25,add:120,err:.05,nr:.02},'ONO-0002':{k:1,add:0,err:.02,nr:.005},'ONO-0003':{k:1.5,add:260,err:.04,nr:.03},'ONO-0004':{k:1.6,add:320,err:.06,nr:.04}};
   const pp=id=>db.participants.find(x=>x.participant_id===id);
   db.sessions.push(simSession(r,pp('ONO-0001'),PR.attention,['feature','conjunction'],30,pr['ONO-0001'],1));
@@ -328,15 +369,23 @@ async function runChecks(){
 const TABS=['assess','participants','results','system'];
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));['#langBtn','#langBtn2'].forEach(s=>$(s).textContent=lang==='he'?'English':'עברית')}
 function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(S.tt);S.tt=setTimeout(()=>e.hidden=true,2200)}
-function modal(html,btns){return new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="card">${html}<div class="row">${btns.map(([v,l,c])=>`<button class="btn ${c||''}" data-v="${v}">${esc(l)}</button>`).join('')}</div></div>`;m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;m.hidden=true;m.onclick=null;res(b.dataset.v)}})}
+function modal(html,btns){return new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="card">${html}<div class="row">${btns.map(([v,l,c])=>`<button class="btn ${c||''}" data-v="${v}">${esc(l)}</button>`).join('')}</div></div>`;m.hidden=false;m.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;m.hidden=true;m.onclick=null;res(b.dataset.v)};const inp=m.querySelector('input[type=password],input[type=text]');if(inp){inp.focus();inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();m.querySelector('[data-v]').click()}})}})}
 async function copy(text){try{await navigator.clipboard.writeText(text);toast(t('copied'))}catch(e){modal(`<p>${esc(t('copyFail'))}</p><textarea readonly dir="ltr">${esc(text)}</textarea>`,[['x','OK']])}}
 const loc=()=>lang==='he'?'he-IL':'en-GB';
 const fmtD=ms=>new Date(ms).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'});
 const fmtT=ms=>new Date(ms).toLocaleString(loc(),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const ageOf=dob=>{if(!dob)return null;const [y,m,d]=dob.split('-').map(Number),n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return a};
 const pname=p=>p.name[lang]||p.name.en;
-const DIAG=['none','adhd','stroke','tbi','cog','other'];
+const DIAG=['none','adhd','stroke','tbi','dementia','cog','other'];
 const diagTxt=p=>p.diagnosis==='other'?(p.diag_other||t('d_other')):t('d_'+p.diagnosis);
+const isAdmin=()=>!!S.op&&S.op.role==='admin';
+const shortName=p=>{const f=String(p.first_name||'').trim(),l=String(p.last_name||'').trim();return f&&l?`${f[0].toUpperCase()}. ${l}`:(l||f)};
+const fullName=p=>[p.first_name,p.last_name].filter(Boolean).join(' ');
+const zoneName=z=>t('Z'+z);
+const kLabel=code=>!code?'–':code==='ArrowLeft'?'←':code==='ArrowRight'?'→':code==='ArrowUp'?'↑':code==='ArrowDown'?'↓':code==='Mouse0'?t('mL'):code==='Mouse2'?t('mR'):code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code.startsWith('Numpad')?'Num '+code.slice(6):code;
+const kmTxt=km=>`${t('yesKey')}: ${kLabel(km.present)}, ${t('noKey')}: ${kLabel(km.absent)}`;
+const kPhrase=(it,code)=>it.kp[code]||it.kp.key.replace('{k}',kLabel(code));
+const fillKeys=(txt,it,km)=>txt.replace('{yes}',kPhrase(it,km.present)).replace('{no}',kPhrase(it,km.absent));
 const stTxt=s=>`<span class="chip ${s==='completed'?'ok':s==='aborted'?'bad':'warn'}">${esc(t(s))}</span>`;
 
 function renderLogin(){
@@ -349,9 +398,9 @@ function renderLogin(){
 function render(){
   if(!S.db)return;$('#login').hidden=true;$('#app').hidden=false;applyLang();
   $('#who').textContent=`${S.op.name} (${S.op.id})`;
-  $('#tabs').innerHTML=TABS.map(k=>`<button class="tab" role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${esc(t(k))}</button>`).join('');
+  $('#tabs').innerHTML=TABS.map(k=>`<button class="tab" role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${esc(t(k))}</button>`).join('');$('#tabs').hidden=!!S.patient;
   if(S.ro)S.ro.disconnect();S.ro=new ResizeObserver(en=>en.forEach(x=>x.target._draw&&x.target._draw()));
-  $('#view').innerHTML=VIEWS[S.tab]();
+  $('#view').innerHTML=S.patient?VIEWS.done():VIEWS[S.tab]();
   document.querySelectorAll('[data-draw]').forEach(el=>{el._draw=DRAW[el.dataset.draw];S.ro.observe(el)});
   try{location.hash!=='#'+S.tab&&history.replaceState(null,'','#'+S.tab)}catch(e){}
 }
@@ -360,85 +409,109 @@ function render(){
 function fieldSVG(items,W,H){const rr=W*.0165;return items.map(o=>{const [s,f]=DRAWS[o.id],x=o.x*W,y=o.y*H;return s==='c'?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${f}"/>`:`<rect x="${(x-rr*.89).toFixed(1)}" y="${(y-rr*.89).toFixed(1)}" width="${(rr*1.78).toFixed(1)}" height="${(rr*1.78).toFixed(1)}" fill="${f}"/>`}).join('')}
 const icon=id=>{const [s,f]=DRAWS[id];return`<svg width="40" height="40" viewBox="0 0 40 40">${s==='c'?`<circle cx="20" cy="20" r="15" fill="${f}"/>`:`<rect x="6" y="6" width="28" height="28" fill="${f}"/>`}</svg>`};
 const DRAW={
-  preview(){const W=this.clientWidth,H=this.clientHeight,wz=S.wz,ty=(wz&&wz.tasks==='c')?'conjunction':'conjunction',items=layout(rng(5),ty,16,true,3);
+  preview(){const W=this.clientWidth,H=this.clientHeight,wz=S.wz,ty=(wz&&wz.tasks==='f')?'feature':'conjunction',items=layout(rng(5),ty,16,true,3);
     let g=`<rect width="${W}" height="${H}" fill="#f7f8f9"/>`;for(let i=1;i<4;i++)g+=`<line x1="${W*i/4}" x2="${W*i/4}" y1="0" y2="${H}" stroke="#dde3e8" stroke-dasharray="4 6"/>`;g+=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#dde3e8" stroke-dasharray="4 6"/>`;
     for(let z=0;z<8;z++)g+=`<text x="${W*((z%4)+.5)/4}" y="${z<4?18:H-8}" text-anchor="middle" font-size="12" fill="#9aa7b2">${z+1}</text>`;
     this.querySelector('svg').innerHTML=g+fieldSVG(items,W,H)},
-  rtload(){
-    const sv=this.querySelector('svg'),W=this.clientWidth,H=this.clientHeight,sc=S.cur;if(!sc)return;
-    const m={l:54,r:W<520?20:132,t:20,b:40},L=sc.loads,series=[];
-    sc.types.forEach(ty=>[true,false].forEach(p=>series.push({ty,p,c:ty==='feature'?'var(--blue)':'var(--orange)',pts:L.map(l=>[l,sc.comb.find(c=>c[0]===ty&&c[1]===l&&c[2]===p)[3].mc])})));
-    const vals=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>v!=null);if(!vals.length){sv.innerHTML='';return}
-    const ymax=Math.ceil((Math.max(...vals)+100)/250)*250,ymin=Math.max(0,Math.floor((Math.min(...vals)-100)/250)*250);
-    const X=i=>m.l+(L.length>1?i/(L.length-1):.5)*(W-m.l-m.r),Y=v=>H-m.b-(v-ymin)/(ymax-ymin)*(H-m.t-m.b);
-    let g='';for(let v=ymin;v<=ymax;v+=250){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`}
-    L.forEach((l,i)=>g+=`<text x="${X(i)}" y="${H-m.b+24}" text-anchor="middle" font-size="13" fill="var(--mute)">${l}</text>`);
-    series.forEach(s=>{const pts=s.pts.map((p,i)=>[X(i),p[1]]).filter(p=>p[1]!=null);g+=`<polyline points="${pts.map(p=>p[0]+','+Y(p[1])).join(' ')}" fill="none" stroke="${s.c}" stroke-width="3" ${s.p?'':'stroke-dasharray="7 6"'}/>`;pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${Y(p[1])}" r="5" fill="${s.p?s.c:'var(--panel)'}" stroke="${s.c}" stroke-width="2.5"/>`);
-      const lp=pts[pts.length-1];if(lp&&W>=520)g+=`<text x="${lp[0]+12}" y="${Y(lp[1])+5}" font-size="13" fill="var(--ink)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${esc(t(s.ty)).slice(0,4)}. ${esc(t(s.p?'present':'absent'))}</text>`});
-    sv.innerHTML=g}
+  rtload(){const sv=this.querySelector('svg');if(!S.cur)return;sv.innerHTML=rtChartSVG(S.cur,this.clientWidth,this.clientHeight,{blue:'var(--blue)',orange:'var(--orange)',line:'var(--line)',mute:'var(--mute)',ink:'var(--ink)',bg:'var(--panel)'})},
+  cmpAcc(){const sv=this.querySelector('svg');sv.innerHTML=cmpChartSVG(S.cmp||[],'pc',this.clientWidth,this.clientHeight,{blue:'var(--blue)',orange:'var(--orange)',line:'var(--line)',mute:'var(--mute)',ink:'var(--ink)',bg:'var(--panel)'})},
+  cmpRt(){const sv=this.querySelector('svg');sv.innerHTML=cmpChartSVG(S.cmp||[],'mc',this.clientWidth,this.clientHeight,{blue:'var(--blue)',orange:'var(--orange)',line:'var(--line)',mute:'var(--mute)',ink:'var(--ink)',bg:'var(--panel)'})}
 };
 
 /* ================= views ================= */
 const steps=n=>`<div class="steps">${['s1','s2','s3'].map((k,i)=>`<span class="${i+1===n?'on':i+1<n?'done':''}"><b>${i+1<n?'✓':i+1}</b>${esc(t(k))}</span>`).join('')}</div>`;
-function newWz(){const nums=S.db.participants.map(p=>+(p.participant_id.match(/\d+$/)||[0])[0]);return{step:1,pid:'',np:{participant_id:`${S.db.site}-${String(Math.max(0,...nums)+1).padStart(4,'0')}`,dob:'',gender:'',group:'',diagnosis:'',diag_other:'',comments:''},err:{},proto:'attention',tasks:'fc',ilang:lang==='he'?'he':'en',iver:'',note:'',quiet:false}}
+function newWz(){const nums=S.db.participants.map(p=>+(p.participant_id.match(/\d+$/)||[0])[0]);return{step:1,pid:'',np:{participant_id:`${S.db.site}-${String(Math.max(0,...nums)+1).padStart(4,'0')}`,first_name:'',last_name:'',dob:'',gender:'',group:'',diagnosis:'',diag_other:'',comments:''},err:{},proto:'attention',tasks:'fc',ilang:lang==='he'?'he':'en',iver:'',note:'',quiet:false,km:{...KEYSETS.arrows},cfg:{...STD},unlocked:false,capture:null,showScore:true}}
+const kmValid=km=>km.present&&km.absent&&km.present!==km.absent&&!RESERVED.includes(km.present)&&!RESERVED.includes(km.absent);
+const lockSvg=`<svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 10V7a6 6 0 0 1 12 0v3h1v12H5V10zm2 0h8V7a4 4 0 0 0-8 0z" fill="currentColor"/></svg>`;
+function settingsPanel(wz){
+  const c=wz.cfg,ed=wz.unlocked&&isAdmin(),std=isStd(c);
+  const num=(id,v,mn,mx,st)=>ed?`<input type="number" id="${id}" value="${v}" min="${mn}" max="${mx}" step="${st||50}" style="max-width:9em">`:`<b class="num">${v}</b>`;
+  const sel=(id,v,opts)=>ed?`<select id="${id}" style="max-width:16em">${opts.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`).join('')}</select>`:`<b>${esc((opts.find(o=>o[0]===v)||[,v])[1])}</b>`;
+  const rows=[[t('screensN'),ed?sel('c_scr',String(c.screens),[['192',t('fullSet')+' (192)'],['96','96'],['64','64'],['32','32']]):`<b>${c.screens===192?esc(t('fullSet'))+' (192)':c.screens}</b>`],
+    [t('order'),sel('c_ord',c.order,[['random',t('ordRandom')],['fixed',t('ordFixed')]])],
+    [t('tF'),num('c_tF',c.tF,1000,10000)],[t('tC'),num('c_tC',c.tC,1000,10000)],[t('gap'),num('c_fix',c.fixation,100,2000)],
+    [t('afterResp'),sel('c_aft',c.after,[['next',t('aNext')],['wait',t('aWait')]])],[t('sound'),`<b>${esc(t('off'))}</b>`]];
+  return `<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">${esc(t('stdSettings'))}</h3>${std?`<span class="lock">${lockSvg}${esc(t('locked'))}</span>`:`<span class="chip warn">${esc(t('nonStd'))}</span>`}</div>
+  <table><tbody>${rows.map(([k,v])=>`<tr><td class="mute">${esc(k)}</td><td>${v}</td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:10px">${isAdmin()?(wz.unlocked?`<button class="btn" data-act="relock">${esc(t('relock'))}</button>`:`<button class="btn" data-act="unlockCfg">${esc(t('unlock'))}</button>`):''}</div><p class="note">${esc(t('adminEdit'))}</p></div>`;
+}
 const VIEWS={
 assess(){
   const wz=S.wz||(S.wz=newWz()),banner=S.recovered?`<div class="banner">${esc(t('recovered'))}</div>`:'';
   if(wz.step===1){
-    const list=S.db.participants.filter(p=>p.participant_id.toLowerCase().includes(S.q.toLowerCase())),np=wz.np,e=wz.err;
+    const q=S.q.toLowerCase(),list=S.db.participants.filter(p=>p.participant_id.toLowerCase().includes(q)||fullName(p).toLowerCase().includes(q)),np=wz.np,e=wz.err;
     const sel=(id,k,opts,v)=>`<label class="f">${esc(t(k))} *<select id="${id}"><option value="">–</option>${opts.map(o=>`<option value="${o}" ${v===o?'selected':''}>${esc(t(k==='diag'?'d_'+o:o))}</option>`).join('')}</select>${e[id]?`<span class="chip bad">${esc(e[id])}</span>`:''}</label>`;
+    const txt=(id,k,v,req,attr)=>`<label class="f">${esc(t(k))}${req?' *':''}<input type="text" id="${id}" value="${esc(v)}" ${attr||''}>${e[id]?`<span class="chip bad">${esc(e[id])}</span>`:''}</label>`;
     return `${banner}<div class="head"><h1>${esc(t('assess'))}</h1></div>${steps(1)}<div class="grid2e">
-    <div class="panel"><h3>${esc(t('chooseP'))}</h3><input type="text" id="pq" placeholder="${esc(t('searchId'))}" value="${esc(S.q)}" dir="ltr">
-    <div class="scroll" style="max-height:420px;overflow-y:auto;margin-top:10px"><table><tbody>${list.map(p=>`<tr class="click ${wz.pid===p.participant_id?'sel':''}" data-act="pickP" data-id="${esc(p.participant_id)}"><td><b dir="ltr">${esc(p.participant_id)}</b><div class="small mute">${esc(t(p.group))}, ${esc(diagTxt(p))}</div></td><td class="r num">${esc(ageOf(p.dob)??p.age)}</td><td class="r small mute">${S.db.sessions.filter(s=>s.participant_id===p.participant_id).length} ${esc(t('sessionsN'))}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="panel"><h3>${esc(t('chooseP'))}</h3><input type="text" id="pq" placeholder="${esc(t('searchId'))}" value="${esc(S.q)}">
+    <div class="scroll" style="max-height:440px;overflow-y:auto;margin-top:10px"><table><tbody>${list.map(p=>`<tr class="click ${wz.pid===p.participant_id?'sel':''}" data-act="pickP" data-id="${esc(p.participant_id)}"><td><b dir="ltr">${esc(p.participant_id)}</b> <span class="mute">${esc(shortName(p))}</span><div class="small mute">${esc(t(p.group))}, ${esc(diagTxt(p))}</div></td><td class="r num">${esc(ageOf(p.dob)??p.age)}</td><td class="r small mute">${S.db.sessions.filter(s=>s.participant_id===p.participant_id).length} ${esc(t('sessionsN'))}</td></tr>`).join('')}</tbody></table></div></div>
     <form class="panel" id="npForm"><h3>${esc(t('newP'))}</h3><div class="form">
-    <label class="f">${esc(t('pid'))} *<input type="text" id="np_id" dir="ltr" value="${esc(np.participant_id)}">${e.np_id?`<span class="chip bad">${esc(e.np_id)}</span>`:''}</label>
+    ${txt('np_fname','fname',np.first_name,1,'autocomplete="off"')}${txt('np_lname','lname',np.last_name,1,'autocomplete="off"')}
+    ${txt('np_id','pid',np.participant_id,1,'dir="ltr"')}
     <label class="f">${esc(t('dob'))} *<input type="date" id="np_dob" value="${esc(np.dob)}" max="${new Date().toLocaleDateString('en-CA')}">${e.np_dob?`<span class="chip bad">${esc(e.np_dob)}</span>`:''}</label>
     ${sel('np_gender','gender',['female','male','other'],np.gender)}${sel('np_group','group',['control','clinical'],np.group)}${sel('np_diag','diag',DIAG,np.diagnosis)}
     <label class="f" ${np.diagnosis==='other'?'':'hidden'} id="np_otherL">${esc(t('diagOther'))}<input type="text" id="np_other" value="${esc(np.diag_other)}"></label>
     <label class="f" style="grid-column:1/-1">${esc(t('comments'))}<input type="text" id="np_comments" value="${esc(np.comments)}"></label></div>
     <div class="row" style="margin-top:14px"><button class="btn go" type="submit">${esc(t('saveP'))}</button></div><p class="note">${esc(t('noName'))}</p></form></div>
-    <div class="navrow"><span class="chip">${esc(t('selected'))}: <b dir="ltr">${esc(wz.pid||t('none'))}</b></span><button class="btn go" data-act="wzNext" ${wz.pid?'':'disabled'}>${esc(t('next'))}</button></div>`;
+    <div class="navrow"><span class="chip">${esc(t('selected'))}: <b dir="ltr">${esc(wz.pid||t('none'))}</b> ${wz.pid?esc(shortName(S.db.participants.find(x=>x.participant_id===wz.pid)||{})):''}</span><button class="btn go" data-act="wzNext" ${wz.pid?'':'disabled'}>${esc(t('next'))}</button></div>`;
   }
   if(wz.step===2){
-    const p=PR[wz.proto],nT=wz.tasks.length===2?2:1,est=Math.round((nT*(192*(p.fixation_ms+1300)+10*1800)+60000)/60000);
-    const lk=`<span class="lock"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 10V7a6 6 0 0 1 12 0v3h1v12H5V10zm2 0h8V7a4 4 0 0 0-8 0z" fill="currentColor"/></svg>${esc(t('locked'))}</span>`;
-    const rows=[['loads',p.loads.join(', ')],['trialsTask','192 = 3 × 4 × 2 × 8'],['blocks',t(p.blocks>1?'blocks3':'blocks1')],['fixation',p.fixation_ms+' ms'],['timeout',`Feature ${p.timeout_ms.feature} ms, Conjunction ${p.timeout_ms.conjunction} ms`],['presence','50 : 50'],['zones','8'],['maxRun','3'],['keysL',t('keyMap')],['practiceL',t('practiceV')]];
+    const p=PR[wz.proto],nT=wz.tasks.length===2?2:1,c=wz.cfg,est=Math.round((nT*(c.screens*(c.fixation+1300)+10*1800)+60000)/60000);
+    const rows=[['loads',p.loads.join(', ')],['trialsTask','192 = 3 × 4 × 2 × 8'],['blocks',t(p.blocks>1?'blocks3':'blocks1')],['presence','50 : 50'],['zones','8'],['maxRun','3'],['practiceL',t('practiceV')]];
     return `<div class="head"><h1>${esc(t('assess'))}</h1><span class="chip" dir="ltr">${esc(wz.pid)}</span></div>${steps(2)}
-    <h3 style="margin-bottom:10px">${esc(t('protocol'))}</h3><div class="grid2e">${PROTOCOLS.map(q=>`<button class="pick" type="button" data-act="pickProto" data-id="${q.protocol_id}" aria-pressed="${wz.proto===q.protocol_id}"><h3>${esc(pname(q))}</h3><div class="small mute" dir="ltr">${q.protocol_id} v${q.protocol_version}</div><div style="margin-top:6px">${esc(t('loads'))}: <b class="num">${q.loads.join(', ')}</b></div><div class="small">${esc(t(q.blocks>1?'blocks3':'blocks1'))}</div></button>`).join('')}</div>
-    <h3 style="margin:22px 0 10px">${esc(t('tasks'))}</h3><div class="grid2e" style="grid-template-columns:repeat(auto-fit,minmax(12em,1fr))">${['fc','cf','f','c'].map(k=>`<button class="pick" type="button" data-act="pickTasks" data-id="${k}" aria-pressed="${wz.tasks===k}"><b>${esc(t('t_'+k))}</b></button>`).join('')}</div>
-    <div class="grid2" style="margin-top:22px"><div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">${esc(pname(p))}</h3>${lk}</div><table><tbody>${rows.map(([k,v])=>`<tr><td class="mute">${esc(t(k))}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+    <h3 style="margin-bottom:10px">${esc(t('protocol'))}</h3><div class="grid2e" style="grid-template-columns:repeat(auto-fit,minmax(15em,1fr))">${PROTOCOLS.map(q=>`<button class="pick" type="button" data-act="pickProto" data-id="${q.protocol_id}" aria-pressed="${wz.proto===q.protocol_id}"><h3>${esc(pname(q))}</h3><div class="small mute" dir="ltr">${q.protocol_id} v${q.protocol_version}</div><div style="margin-top:6px">${esc(t('loads'))}: <b class="num">${q.loads.join(', ')}</b></div><div class="small">${esc(t(q.blocks>1?'blocks3':'blocks1'))}</div></button>`).join('')}
+    ${DEV_PROTOCOLS.map(q=>`<div class="pick dis" aria-disabled="true" title="${esc(t('inDevNote'))}"><h3>${esc(pname(q))} <span class="chip">(${esc(t('inDev'))})</span></h3><div class="small mute">${esc(t('inDevNote'))}</div></div>`).join('')}</div>
+    <h3 style="margin:22px 0 10px">${esc(t('tasks'))}</h3><div class="grid2e" style="grid-template-columns:repeat(auto-fit,minmax(12em,1fr))">${['fc','f','c'].map(k=>`<button class="pick" type="button" data-act="pickTasks" data-id="${k}" aria-pressed="${wz.tasks===k}"><b>${esc(t('t_'+k))}</b>${k==='fc'?` <span class="chip ok">${esc(t('recommended'))}</span>`:''}</button>`).join('')}</div>
+    <div class="grid2" style="margin-top:22px"><div class="stack3">${settingsPanel(wz)}<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">${esc(pname(p))}</h3><span class="lock">${lockSvg}${esc(t('locked'))}</span></div><table><tbody>${rows.map(([k,v])=>`<tr><td class="mute">${esc(t(k))}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="stack3"><div class="fig panel" data-draw="preview" style="padding:0;overflow:hidden;min-height:0;aspect-ratio:16/9"><svg aria-label="example screen"></svg></div><div class="kpi"><b class="num">~${est} ${esc(t('min'))}</b><span>${esc(t('estTime'))}</span></div></div></div>
     <div class="navrow"><button class="btn" data-act="wzBack">${esc(t('back'))}</button><button class="btn go" data-act="wzNext">${esc(t('next'))}</button></div>`;
   }
   const p=PR[wz.proto],part=S.db.participants.find(x=>x.participant_id===wz.pid),age=ageOf(part.dob)??part.age;if(!wz.iver)wz.iver=age<18?'child':'adult';
-  const it=IT[wz.ilang],tk=wz.tasks.includes('c')&&wz.tasks!=='f'?'conjunction':'feature',bad=S.checks&&S.checks.some(c=>c[2]==='bad');
+  const it=IT[wz.ilang],tk=wz.tasks==='c'?'conjunction':'feature',bad=S.checks&&S.checks.some(c=>c[2]==='bad'),km=wz.km,kok=kmValid(km);
   const testNo=S.db.sessions.filter(s=>s.participant_id===wz.pid).length+1;
+  const capBtn=w=>`<button class="btn" type="button" data-act="capKey" data-id="${w}" style="min-width:8em">${wz.capture===w?esc(t('pressKeyNow')):`<b>${esc(kLabel(km[w]))}</b>`}</button>`;
   return `<div class="head"><h1>${esc(t('assess'))}</h1><span class="chip" dir="ltr">${esc(wz.pid)}</span></div>${steps(3)}<div class="grid2">
-  <div class="stack3"><div class="panel"><h3>${esc(t('instrLang'))}</h3><div class="form"><label class="f">${esc(t('instrLang'))}<select id="w_ilang">${INSTR_LANGS.map(([k,n])=>`<option value="${k}" ${wz.ilang===k?'selected':''} ${IT[k]?'':'disabled'}>${esc(n)}${IT[k]?'':' ('+esc(t('notAvail'))+')'}</option>`).join('')}</select></label>
+  <div class="stack3"><div class="panel"><h3>${esc(t('keysTitle'))}</h3><div class="row">${['arrows','mouse','custom'].map(k=>`<button class="pick" type="button" data-act="pickKeys" data-id="${k}" aria-pressed="${km.preset===k}" style="width:auto;flex:1 1 9em"><b>${esc(t(k==='arrows'?'kArrows':k==='mouse'?'kMouse':'kCustom'))}</b></button>`).join('')}</div>
+  ${km.preset==='custom'?`<div class="form" style="margin-top:12px"><label class="f">${esc(t('yesKey'))}${capBtn('present')}</label><label class="f">${esc(t('noKey'))}${capBtn('absent')}</label></div>`:''}
+  <p style="margin:12px 0 0"><span class="chip ${kok?'ok':'bad'}">${esc(kmTxt(km))}</span></p>${kok?'':`<p class="note" style="color:var(--bad)">${esc(t('keyBad'))}</p>`}</div>
+  <div class="panel"><h3>${esc(t('instrLang'))}</h3><div class="form"><label class="f">${esc(t('instrLang'))}<select id="w_ilang">${INSTR_LANGS.map(([k,n])=>`<option value="${k}" ${wz.ilang===k?'selected':''} ${IT[k]?'':'disabled'}>${esc(n)}${IT[k]?'':' ('+esc(t('notAvail'))+')'}</option>`).join('')}</select></label>
   <label class="f">${esc(t('instrVer'))}<select id="w_iver"><option value="adult" ${wz.iver==='adult'?'selected':''}>${esc(t('adult'))}</option><option value="child" ${wz.iver==='child'?'selected':''}>${esc(t('child'))}</option></select></label></div>
-  <div style="margin-top:14px;background:#f7f8f9;color:#10202c;border-radius:12px;padding:18px;text-align:center" dir="${it.dir}" lang="${wz.ilang}"><div style="font-size:20px;font-weight:700">${esc(it[wz.iver].main)}</div><div style="margin-top:6px">${esc(it[wz.iver].how)}</div><div style="margin-top:6px">${esc(it[tk])}</div></div><p class="note">${esc(t('draftText'))}</p></div>
-  <div class="panel"><h3>${esc(t('sesDetails'))}</h3><dl class="kv"><dt>${esc(t('participant'))}</dt><dd dir="ltr" style="text-align:start">${esc(wz.pid)}</dd><dt>${esc(t('date'))}</dt><dd>${esc(fmtD(Date.now()))}</dd><dt>${esc(t('testNo'))}</dt><dd>${testNo}</dd><dt>${esc(t('ageAt'))}</dt><dd>${esc(age)}</dd><dt>${esc(t('diag'))}</dt><dd>${esc(diagTxt(part))}</dd><dt>${esc(t('protocol'))}</dt><dd>${esc(pname(p))} v${p.protocol_version}, ${esc(t('t_'+wz.tasks))}</dd><dt>${esc(t('examinerL'))}</dt><dd>${esc(S.op.name)}</dd></dl>
+  <div style="margin-top:14px;background:#f7f8f9;color:#10202c;border-radius:12px;padding:18px;text-align:center" dir="${it.dir}" lang="${wz.ilang}"><div style="font-size:20px;font-weight:700">${esc(it[wz.iver].main)}</div><div style="margin-top:6px">${esc(fillKeys(it[wz.iver].how,it,km))}</div><div style="margin-top:6px">${esc(it[tk])}</div></div><p class="note">${esc(t('draftText'))}</p></div>
+  <div class="panel"><h3>${esc(t('sesDetails'))}</h3><dl class="kv"><dt>${esc(t('participant'))}</dt><dd><span dir="ltr">${esc(wz.pid)}</span> ${esc(shortName(part))}</dd><dt>${esc(t('date'))}</dt><dd>${esc(fmtD(Date.now()))}</dd><dt>${esc(t('testNo'))}</dt><dd>${testNo}</dd><dt>${esc(t('ageAt'))}</dt><dd>${esc(age)}</dd><dt>${esc(t('diag'))}</dt><dd>${esc(diagTxt(part))}</dd><dt>${esc(t('protocol'))}</dt><dd>${esc(pname(p))} v${p.protocol_version}, ${esc(t('t_'+wz.tasks))}</dd><dt>${esc(t('settingsL'))}</dt><dd>${isStd(wz.cfg)?esc(t('standard')):`<span class="chip warn">${esc(t('nonStd'))}</span>`}</dd><dt>${esc(t('examinerL'))}</dt><dd>${esc(S.op.name)}</dd></dl>
   <label class="f" style="margin-top:14px">${esc(t('sesNote'))}<textarea id="w_note">${esc(wz.note)}</textarea></label></div></div>
   <div class="stack3"><div class="panel"><h3>${esc(t('checks'))}</h3><table><tbody>${(S.checks||[]).map(c=>`<tr><td>${esc(t(c[0]))}</td><td class="num" dir="ltr">${esc(c[1])}</td><td class="r"><span class="chip ${c[2]}">${c[2]}</span></td></tr>`).join('')||'<tr><td>…</td></tr>'}</tbody></table>
-  <label class="cb" style="margin-top:12px"><input type="checkbox" id="w_quiet" ${wz.quiet?'checked':''}>${esc(t('quiet'))}</label></div>
-  <div class="panel"><h3>${esc(t('examKeys'))}</h3><ul style="margin:0;padding-inline-start:20px;display:grid;gap:4px"><li>${esc(t('keyMap'))}</li><li>${esc(t('k5'))}</li><li>${esc(t('kq'))}</li>${p.blocks>1?`<li>${esc(t('ks'))}</li>`:''}</ul></div></div></div>
-  <div class="navrow"><button class="btn" data-act="wzBack">${esc(t('back'))}</button><button class="btn go" data-act="start" ${wz.quiet&&!bad?'':'disabled'} style="min-height:52px;font-size:18px">${esc(t('start'))}</button></div>`;
+  <label class="cb" style="margin-top:12px"><input type="checkbox" id="w_quiet" ${wz.quiet?'checked':''}>${esc(t('quiet'))}</label>
+  <label class="cb"><input type="checkbox" id="w_score" ${wz.showScore?'checked':''}>${esc(t('showScore'))}</label></div>
+  <div class="panel"><h3>${esc(t('examKeys'))}</h3><ul style="margin:0;padding-inline-start:20px;display:grid;gap:4px"><li>${esc(kmTxt(km))}</li><li>${esc(t('k5'))}</li><li>${esc(t('kq'))}</li>${p.blocks>1?`<li>${esc(t('ks'))}</li>`:''}</ul></div></div></div>
+  <div class="navrow"><button class="btn" data-act="wzBack">${esc(t('back'))}</button><button class="btn go" data-act="start" ${wz.quiet&&!bad&&kok?'':'disabled'} style="min-height:52px;font-size:18px">${esc(t('start'))}</button></div>`;
+},
+done(){
+  const s=S.db.sessions.find(x=>x.session_id===S.patient);if(!s){S.patient=null;return VIEWS[S.tab]()}
+  const a=stats(s.trials.filter(x=>x.block_id>0&&x.trial_end_reason!=='session_abort')),mins=Math.max(1,Math.round(((s.end_time||Date.now())-s.start_time)/60000));
+  return `<div class="donebox"><div class="word" style="font-size:48px">V<b>isst</b>A</div><h1>${esc(t('doneT'))}</h1><p>${esc(t('doneSub'))}</p>
+  ${s.show_score?`<style>${PS_CSS}</style>${patientSummaryHTML(s)}`:''}
+  <div class="mute" style="margin-top:6px">${esc(t('duration'))}: <span dir="ltr">~${mins}</span> ${esc(t('min'))}</div>
+  <div class="row" style="justify-content:center;margin-top:26px"><button class="btn" data-act="pdfPatient">${esc(t('dlSummary'))}</button><button class="btn" data-act="clin">${lockSvg} ${esc(t('clinView'))}</button></div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn go big" data-act="newAfter">${lockSvg} ${esc(t('newAgain'))}</button></div></div>`;
 },
 participants(){
-  if(S.selP){const p=S.db.participants.find(x=>x.participant_id===S.selP);if(p){const ss=S.db.sessions.filter(s=>s.participant_id===p.participant_id).sort((a,b)=>a.start_time-b.start_time);
-    return `<div class="head"><div><button class="btn" data-act="backP" style="margin-bottom:12px">← ${esc(t('participants'))}</button><h1 dir="ltr" style="text-align:start">${esc(p.participant_id)}</h1></div><button class="btn go" data-act="assessP" data-id="${esc(p.participant_id)}">${esc(t('assess'))}</button></div>
-    <div class="grid2"><div class="panel"><h3>${esc(t('results'))}</h3>${sessTable(ss)}</div><div class="panel"><dl class="kv"><dt>${esc(t('dob'))}</dt><dd>${esc(p.dob||'–')}</dd><dt>${esc(t('age'))}</dt><dd>${esc(ageOf(p.dob)??p.age)}</dd><dt>${esc(t('gender'))}</dt><dd>${esc(t(p.gender))}</dd><dt>${esc(t('group'))}</dt><dd>${esc(t(p.group))}</dd><dt>${esc(t('diag'))}</dt><dd>${esc(diagTxt(p))}</dd><dt>${esc(t('comments'))}</dt><dd>${esc(p.comments||'–')}</dd></dl><p class="note">${esc(t('noName'))}</p></div></div>`}S.selP=null}
-  return `<div class="head"><h1>${esc(t('participants'))}</h1><button class="btn go" data-act="goAssess">${esc(t('newP'))}</button></div><div class="panel"><table class="stack"><thead><tr><th>${esc(t('pid'))}</th><th class="r">${esc(t('age'))}</th><th>${esc(t('gender'))}</th><th>${esc(t('group'))}</th><th>${esc(t('diag'))}</th><th class="r">${esc(t('sessionsN'))}</th></tr></thead><tbody>
-  ${S.db.participants.map(p=>`<tr class="click" data-act="openP" data-id="${esc(p.participant_id)}"><td data-l="${esc(t('pid'))}"><b dir="ltr">${esc(p.participant_id)}</b></td><td class="r num" data-l="${esc(t('age'))}">${esc(ageOf(p.dob)??p.age)}</td><td data-l="${esc(t('gender'))}">${esc(t(p.gender))}</td><td data-l="${esc(t('group'))}">${esc(t(p.group))}</td><td data-l="${esc(t('diag'))}">${esc(diagTxt(p))}</td><td class="r num" data-l="${esc(t('sessionsN'))}">${S.db.sessions.filter(s=>s.participant_id===p.participant_id).length}</td></tr>`).join('')}</tbody></table><p class="note">${esc(t('noName'))} ${esc(t('sample'))}</p></div>`;
+  if(S.selP){const p=S.db.participants.find(x=>x.participant_id===S.selP);if(p){const ss=S.db.sessions.filter(s=>s.participant_id===p.participant_id).sort((a,b)=>a.start_time-b.start_time);S.cmp=cmpRows(ss);
+    return `<div class="head"><div><button class="btn" data-act="backP" style="margin-bottom:12px">← ${esc(t('participants'))}</button><h1><span dir="ltr">${esc(p.participant_id)}</span> <span class="mute" style="font-weight:400">${esc(shortName(p))}</span></h1></div><button class="btn go" data-act="assessP" data-id="${esc(p.participant_id)}">${esc(t('assess'))}</button></div>
+    <div class="grid2"><div class="panel"><h3>${esc(t('results'))}</h3>${sessTable([...ss].reverse())}</div><div class="panel"><dl class="kv"><dt>${esc(t('name'))}</dt><dd>${esc(shortName(p)||'–')}</dd><dt>${esc(t('dob'))}</dt><dd>${esc(p.dob||'–')}</dd><dt>${esc(t('age'))}</dt><dd>${esc(ageOf(p.dob)??p.age)}</dd><dt>${esc(t('gender'))}</dt><dd>${esc(t(p.gender))}</dd><dt>${esc(t('group'))}</dt><dd>${esc(t(p.group))}</dd><dt>${esc(t('diag'))}</dt><dd>${esc(diagTxt(p))}</dd><dt>${esc(t('comments'))}</dt><dd>${esc(p.comments||'–')}</dd></dl><p class="note">${esc(t('noName'))}</p></div></div>
+    <div class="panel" style="margin-top:20px"><h3>${esc(t('compareT'))}</h3>${new Set(S.cmp.map(r=>r.sid)).size<2?`<p class="mute">${esc(t('noCompare'))}</p>`:`<div class="row small mute" style="gap:16px"><span><b style="color:var(--blue)">━</b> Feature</span><span><b style="color:var(--orange)">━</b> Conjunction</span></div>
+    <div class="grid2e"><div><b class="small">${esc(t('cmpAcc'))}</b><div class="fig" data-draw="cmpAcc" style="min-height:240px"><svg></svg></div></div><div><b class="small">${esc(t('cmpRt'))}</b><div class="fig" data-draw="cmpRt" style="min-height:240px"><svg></svg></div></div></div>`}
+    <div class="scroll" style="margin-top:12px"><table><thead><tr><th>${esc(t('session'))}</th><th>${esc(t('date'))}</th><th>${esc(t('condition'))}</th><th class="r">${esc(t('trials'))}</th><th class="r">${esc(t('accuracy'))}</th><th class="r">${esc(t('rtCorrect'))}</th><th class="r">${esc(t('noResp'))}</th></tr></thead><tbody>${S.cmp.map(r=>`<tr class="click" data-act="openS" data-id="${esc(r.sid)}"><td class="num">${r.no}</td><td class="num">${esc(fmtD(r.date))}</td><td>${esc(t(r.type))}</td><td class="r num">${r.g.n}</td><td class="r num">${pc(r.g.pc)}</td><td class="r num">${ms(r.g.mc)}</td><td class="r num">${pc(r.g.pn)}</td></tr>`).join('')}</tbody></table></div></div>`}S.selP=null}
+  return `<div class="head"><h1>${esc(t('participants'))}</h1><button class="btn go" data-act="goAssess">${esc(t('newP'))}</button></div><div class="panel"><table class="stack"><thead><tr><th>${esc(t('pid'))}</th><th>${esc(t('name'))}</th><th class="r">${esc(t('age'))}</th><th>${esc(t('gender'))}</th><th>${esc(t('group'))}</th><th>${esc(t('diag'))}</th><th class="r">${esc(t('sessionsN'))}</th></tr></thead><tbody>
+  ${S.db.participants.map(p=>`<tr class="click" data-act="openP" data-id="${esc(p.participant_id)}"><td data-l="${esc(t('pid'))}"><b dir="ltr">${esc(p.participant_id)}</b></td><td data-l="${esc(t('name'))}">${esc(shortName(p)||'–')}</td><td class="r num" data-l="${esc(t('age'))}">${esc(ageOf(p.dob)??p.age)}</td><td data-l="${esc(t('gender'))}">${esc(t(p.gender))}</td><td data-l="${esc(t('group'))}">${esc(t(p.group))}</td><td data-l="${esc(t('diag'))}">${esc(diagTxt(p))}</td><td class="r num" data-l="${esc(t('sessionsN'))}">${S.db.sessions.filter(s=>s.participant_id===p.participant_id).length}</td></tr>`).join('')}</tbody></table><p class="note">${esc(t('noName'))} ${esc(t('sample'))}</p></div>`;
 },
 results(){
   if(S.sel){const s=S.db.sessions.find(x=>x.session_id===S.sel);if(s)return report(s);S.sel=null}
-  return `<div class="head"><h1>${esc(t('results'))}</h1></div><div class="panel">${sessTable([...S.db.sessions].sort((a,b)=>b.start_time-a.start_time),true)}<p class="note">${esc(t('sample'))}</p></div>`;
+  return `<div class="head"><h1>${esc(t('results'))}</h1>${DESK?`<button class="btn" data-act="openRep">${esc(t('openReports'))}</button>`:''}</div><div class="panel">${sessTable([...S.db.sessions].sort((a,b)=>b.start_time-a.start_time),true)}<p class="note">${esc(t('sample'))}</p></div>`;
 },
 system(){
   const own=['C','C','C','C','A','A','B'],col={A:'var(--lime)',B:'var(--blue)',C:'var(--orange)'};
   const open=[1,2,3,4,5].map(i=>`<tr><td><b>${esc(t('o'+i))}</b></td><td>${esc(t('o'+i+'d'))}</td></tr>`).join('');
-  return `<div class="head"><h1>${esc(t('how'))}</h1><div class="row">${DESK?`<button class="btn" data-act="openData">${esc(t('openData'))}</button><button class="btn" data-act="openExp">${esc(t('openExp'))}</button>`:''}<button class="btn" data-act="checks">${esc(t('checks'))}</button></div></div>${S.info?`<p class="note" dir="ltr" style="margin:-8px 0 18px">VISSTA ${esc(S.info.app)}, Electron ${esc(S.info.electron)}, ${esc(S.info.os)}, data: ${esc(S.info.dataDir)}</p>`:''}
+  return `<div class="head"><h1>${esc(t('how'))}</h1><div class="row">${DESK?`<button class="btn" data-act="openData">${esc(t('openData'))}</button><button class="btn" data-act="openRep">${esc(t('openReports'))}</button><button class="btn" data-act="openExp">${esc(t('openExp'))}</button>`:''}<button class="btn" data-act="checks">${esc(t('checks'))}</button></div></div>${S.info?`<p class="note" dir="ltr" style="margin:-8px 0 18px">VISSTA ${esc(S.info.app)}, Electron ${esc(S.info.electron)}, ${esc(S.info.os)}, data: ${esc(S.info.dataDir)}</p>`:''}
   <style>.route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.stn{border-radius:12px;padding:14px 12px;background:var(--panel);border:1px solid var(--line);border-top:8px solid var(--c)}.stn b{display:block;font-size:22px}.stn span{font-size:14px}@media(max-width:900px){.route{grid-template-columns:repeat(auto-fit,minmax(10em,1fr))}}.mod{border-radius:12px;padding:16px;background:color-mix(in srgb,var(--c) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}pre{margin:0;max-height:340px;overflow:auto;font:12.5px/1.45 Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}</style>
   <h3 style="margin-bottom:12px">${esc(t('flow'))}</h3><div class="route">${own.map((o,i)=>`<div class="stn" style="--c:${col[o]}"><b>${i+1}</b><span>${esc(t('st'+(i+1)))}</span><div class="small mute">${o}</div></div>`).join('')}</div>
   <h3 style="margin:28px 0 12px">${esc(t('modules'))}</h3><div class="grid3">${[['A','mA','mAd'],['B','mB','mBd'],['C','mC','mCd']].map(([k,n,d])=>`<div class="mod" style="--c:${col[k]}"><div class="small mute">${esc(t('owner'))}: Student ${k}</div><h3 style="margin:4px 0 6px">${k}. ${esc(t(n))}</h3><div class="small">${esc(t(d))}</div></div>`).join('')}</div>
@@ -449,31 +522,131 @@ system(){
   <div class="panel"><h3>${esc(t('legacy'))}</h3>${legacyTable()}<p class="note">${esc(t('legacyNote'))}</p></div></div>
   <details class="panel" style="margin-top:20px"><summary><b>${esc(t('audit'))}</b> <span class="mute">(${S.db.audit.length})</span></summary><div class="scroll"><table><tbody>${S.db.audit.slice(0,80).map(a=>`<tr><td class="num">${esc(fmtT(a.t))}</td><td>${esc(a.who)}</td><td>${esc(a.a)}</td><td class="mute" dir="ltr">${esc(a.d)}</td></tr>`).join('')}</tbody></table></div></details>`;
 }};
+/* one row per completed session and condition, for the progress-over-time view */
+function cmpRows(ss){const out=[];let no=0;ss.filter(s=>s.status==='completed').forEach(s=>{no++;['feature','conjunction'].forEach(ty=>{const tr=s.trials.filter(x=>x.block_id>0&&x.search_type===ty&&x.trial_end_reason!=='session_abort');if(tr.length)out.push({sid:s.session_id,no,date:s.start_time,type:ty,g:stats(tr)})})});return out}
 function sessTable(list,withP){
   if(!list.length)return`<p class="mute">${esc(t('noSessions'))}</p>`;
+  const pn=id=>shortName(S.db.participants.find(p=>p.participant_id===id)||{});
   return `<table class="stack"><thead><tr><th>${esc(t('date'))}</th>${withP?`<th>${esc(t('participant'))}</th>`:''}<th>${esc(t('protocol'))}</th><th class="r">${esc(t('trials'))}</th><th class="r">${esc(t('accuracy'))}</th><th class="r">${esc(t('rtCorrect'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>
-  ${list.map(s=>{const a=stats(s.trials.filter(x=>x.trial_end_reason!=='session_abort'));return`<tr class="click" data-act="openS" data-id="${esc(s.session_id)}"><td class="num" data-l="${esc(t('date'))}">${esc(fmtD(s.start_time))}</td>${withP?`<td data-l="${esc(t('participant'))}"><b dir="ltr">${esc(s.participant_id)}</b></td>`:''}<td data-l="${esc(t('protocol'))}">${esc(pname(PR[s.protocol_id]))}</td><td class="r num" data-l="${esc(t('trials'))}">${a.n}</td><td class="r num" data-l="${esc(t('accuracy'))}">${pc(a.pc)}</td><td class="r num" data-l="${esc(t('rtCorrect'))}">${ms(a.mc)}</td><td data-l="${esc(t('status'))}">${stTxt(s.status)}</td></tr>`}).join('')}</tbody></table>`;
+  ${list.map(s=>{const a=stats(s.trials.filter(x=>x.block_id>0&&x.trial_end_reason!=='session_abort'));return`<tr class="click" data-act="openS" data-id="${esc(s.session_id)}"><td class="num" data-l="${esc(t('date'))}">${esc(fmtD(s.start_time))}</td>${withP?`<td data-l="${esc(t('participant'))}"><b dir="ltr">${esc(s.participant_id)}</b> <span class="mute">${esc(pn(s.participant_id))}</span></td>`:''}<td data-l="${esc(t('protocol'))}">${esc(pname(PR[s.protocol_id]))}${s.settings_modified?` <span class="chip warn">${esc(t('nonStd'))}</span>`:''}</td><td class="r num" data-l="${esc(t('trials'))}">${a.n}</td><td class="r num" data-l="${esc(t('accuracy'))}">${pc(a.pc)}</td><td class="r num" data-l="${esc(t('rtCorrect'))}">${ms(a.mc)}</td><td data-l="${esc(t('status'))}">${stTxt(s.status)}</td></tr>`}).join('')}</tbody></table>`;
 }
 const statCols=()=>`<th class="r">${esc(t('trials'))}</th><th class="r">${esc(t('correct'))}</th><th class="r">${esc(t('errors'))}</th><th class="r">${esc(t('noResp'))}</th><th class="r">${esc(t('rtCorrect'))}</th><th class="r">${esc(t('medRt'))}</th><th class="r">${esc(t('rtError'))}</th><th class="r">${esc(t('misses'))}</th><th class="r">${esc(t('fas'))}</th>`;
 const statTds=s=>`<td class="r num">${s.n}</td><td class="r num">${pc(s.pc)}</td><td class="r num">${pc(s.pe)}</td><td class="r num">${pc(s.pn)}</td><td class="r num">${ms(s.mc)}</td><td class="r num">${ms(s.dc)}</td><td class="r num">${ms(s.me)}</td><td class="r num">${s.misses}</td><td class="r num">${s.fas}</td>`;
+const statTable=(head,rows)=>`<table><thead><tr><th>${esc(head)}</th>${statCols()}</tr></thead><tbody>${rows.map(([lbl,g])=>`<tr><td><b>${esc(lbl)}</b></td>${statTds(g)}</tr>`).join('')}</tbody></table>`;
+/* the 8 named areas drawn like the screen: 4 columns x 2 rows, outer areas at the edges */
+function zoneGrid(sc,forPdf){return `<div class="zgrid" dir="ltr">${[0,1,2,3,4,5,6,7].map(i=>{const g=sc.byZone[i],pct=g.pc==null?0:Math.round(g.pc*.45);return`<div class="zcell" style="background:color-mix(in srgb,#8cc63f ${pct}%,${forPdf?'#ffffff':'var(--bg)'})"><span class="zn">${i+1}. ${esc(zoneName(i+1))}</span><b>${pc(g.pc)}</b><span class="num">${ms(g.mc)}</span><span class="zn">n=${g.n}</span></div>`}).join('')}</div>`}
+function breakdown(sc,tab){
+  if(tab==='load')return statTable(t('rt_load'),sc.byLoad.map(([ty,l,g])=>[`${t(ty)}, ${l} ${t('distractors')}`,g]));
+  if(tab==='type')return statTable(t('rt_type'),sc.byType.map(([ty,g])=>[t(ty),g]));
+  if(tab==='pres')return statTable(t('rt_pres'),sc.byPres.map(([p,g])=>[t(p?'present':'absent'),g]));
+  if(tab==='comb')return statTable(t('rt_comb'),sc.comb.map(([ty,l,p,g])=>[`${t(ty)}, ${l}, ${t(p?'present':'absent')}`,g]));
+  return statTable(t('area'),sc.byZone.map((g,i)=>[`${i+1}. ${zoneName(i+1)}`,g]));
+}
 function report(s){
   const sc=score(s.trials);S.cur=sc;const a=sc.all,p=PR[s.protocol_id],qc=s.qc_events||[],cnt=k=>qc.filter(e=>e.type===k).length,dropped=s.trials.reduce((q,x)=>q+(x.dropped_frames||0),0),antic=s.trials.filter(x=>x.anticipatory).length;
-  const zcell=(i)=>{const g=sc.byZone[i];return`<div style="background:color-mix(in srgb,var(--lime) ${g.pc==null?0:Math.round(g.pc*.45)}%,var(--bg));border:1px solid var(--line);border-radius:8px;padding:10px 6px;display:grid;justify-items:center;align-content:center;min-height:96px"><span class="small mute">${i+1}</span><b style="font-size:20px">${pc(g.pc)}</b><span class="small num">${ms(g.mc)}</span><span class="small mute">n=${g.n}</span></div>`};
-  const tbl=(title,rows)=>`<div class="panel" style="margin-top:20px"><h3>${esc(title)}</h3><div class="scroll"><table><thead><tr><th></th>${statCols()}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  const part=S.db.participants.find(x=>x.participant_id===s.participant_id)||{},km=s.response_keys||KEYSETS.arrows,auto=S.autoPdf[s.session_id],tab=S.rtab||'zone';
   const B=['b1','b2','b3','b4','b5','b6','b7','b8','b9'],beh=s.behaviour||[];
-  return `<div class="head"><div><button class="btn" data-act="backR" style="margin-bottom:12px">← ${esc(t('allSessions'))}</button><h1>${esc(t('reportT'))}: <span dir="ltr">${esc(s.participant_id)}</span></h1><div class="mute" style="margin-top:6px">${esc(fmtT(s.start_time))}, ${esc(pname(p))} v${esc(s.protocol_version)} ${stTxt(s.status)}</div></div>
-  <div class="row"><button class="btn" data-act="csv">${esc(t(DESK?'saveCsv':'copyCsv'))}</button><button class="btn" data-act="sum">${esc(t(DESK?'saveSum':'copySum'))}</button>${DESK?`<button class="btn go" data-act="pdf">${esc(t('savePdf'))}</button>`:''}</div></div>
+  return `<div class="head"><div><button class="btn" data-act="backR" style="margin-bottom:12px">← ${esc(t('allSessions'))}</button><h1>${esc(t('reportT'))}: <span dir="ltr">${esc(s.participant_id)}</span> <span class="mute" style="font-weight:400">${esc(shortName(part))}</span></h1><div class="mute" style="margin-top:6px">${esc(fmtT(s.start_time))}, ${esc(pname(p))} v${esc(s.protocol_version)} ${stTxt(s.status)} ${s.settings_modified?`<span class="chip warn" title="${esc(t('nonStdNote'))}">${esc(t('nonStd'))}</span>`:''}</div></div>
+  <div class="row"><button class="btn go" data-act="goAssess">${esc(t('newAgain'))}</button><button class="btn" data-act="assessP" data-id="${esc(s.participant_id)}">${esc(t('sameP'))}</button><button class="btn" data-act="csv">${esc(t(DESK?'saveCsv':'copyCsv'))}</button><button class="btn" data-act="sum">${esc(t(DESK?'saveSum':'copySum'))}</button><button class="btn go" data-act="pdfMenu">${esc(t('pdfT'))}</button></div></div>
+  ${auto?`<div class="banner ${auto.path?'okb':''}">${auto.path?`<b>${esc(t('autoSaved'))}:</b> <span dir="ltr" class="small">${esc(auto.path)}</span> <span class="row" style="display:inline-flex;margin-inline-start:8px"><button class="btn" data-act="openAuto">${esc(t('openPdf'))}</button><button class="btn" data-act="showAuto">${esc(t('showFolder'))}</button></span> <span class="small">${esc(t('notGot'))} <a href="#" data-act="againAuto">${esc(t('dlAgain'))}</a></span>`:`${esc(t('pdfFail'))} <a href="#" data-act="againAuto">${esc(t('dlAgain'))}</a>`}</div>`:''}
   <div class="kpis"><div class="kpi"><b class="num">${pc(a.pc)}</b><span>${esc(t('correct'))} (${a.n} ${esc(t('trials'))})</span></div><div class="kpi"><b class="num">${pc(a.pe)}</b><span>${esc(t('errors'))}</span></div><div class="kpi"><b class="num">${pc(a.pn)}</b><span>${esc(t('noResp'))}</span></div><div class="kpi"><b class="num">${ms(a.mc)}</b><span>${esc(t('rtCorrect'))}, ${esc(t('medRt'))} ${ms(a.dc)}</span></div><div class="kpi"><b class="num">${a.misses} / ${a.fas}</b><span>${esc(t('misses'))} / ${esc(t('fas'))}</span></div></div>
   <div class="grid2"><div class="panel"><h3>${esc(t('rtByLoad'))}</h3><div class="row small mute" style="gap:16px"><span><b style="color:var(--blue)">━</b> Feature</span><span><b style="color:var(--orange)">━</b> Conjunction</span><span>━ ${esc(t('present'))}</span><span>╍ ${esc(t('absent'))}</span></div><div class="fig" data-draw="rtload"><svg></svg></div></div>
-  <div class="panel"><h3>${esc(t('byZone'))}</h3><div dir="ltr" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${[0,1,2,3,4,5,6,7].map(zcell).join('')}</div><p class="note" dir="ltr">1 4 5 8: outer, 2 3 6 7: inner</p></div></div>
-  ${tbl(t('byType'),sc.byType.map(([ty,g])=>`<tr><td><b>${esc(t(ty))}</b></td>${statTds(g)}</tr>`).join(''))}
-  ${tbl(t('byLoad'),sc.byLoad.map(([ty,l,g])=>`<tr><td><b>${esc(t(ty))}</b> ${l}</td>${statTds(g)}</tr>`).join(''))}
-  ${tbl(t('byPresence'),sc.byPres.map(([pp,g])=>`<tr><td><b>${esc(t(pp?'present':'absent'))}</b></td>${statTds(g)}</tr>`).join(''))}
-  <details class="panel" style="margin-top:20px"><summary><b>${esc(t('combined'))}</b></summary><div class="scroll"><table><thead><tr><th>${esc(t('type'))}</th><th class="r">${esc(t('load'))}</th><th>${esc(t('present'))}?</th>${statCols()}</tr></thead><tbody>${sc.comb.map(([ty,l,pp,g])=>`<tr><td>${esc(t(ty))}</td><td class="r num">${l}</td><td>${esc(t(pp?'present':'absent'))}</td>${statTds(g)}</tr>`).join('')}</tbody></table></div></details>
-  <div class="grid3" style="margin-top:20px"><div class="panel"><h3>${esc(t('qc'))}</h3><dl class="kv"><dt>${esc(t('practiceAcc'))}</dt><dd>${(s.practice||[]).map(x=>`${esc(t(x.task))}: ${x.attempts.map(v=>pc(v)).join(' → ')}`).join('<br>')||'–'}</dd><dt>${esc(t('focusLost'))}</dt><dd>${cnt('focus_lost')}</dd><dt>${esc(t('resizes'))}</dt><dd>${cnt('resize')}</dd><dt>${esc(t('dropped'))}</dt><dd>${dropped}</dd><dt>${esc(t('antic'))}</dt><dd>${antic}</dd></dl></div>
+  <div class="panel"><h3>${esc(t('byZone'))}</h3>${zoneGrid(sc)}</div></div>
+  <div class="panel" style="margin-top:20px"><div class="rtabs" role="tablist">${['zone','load','type','pres','comb'].map(k=>`<button class="rtab" role="tab" aria-selected="${tab===k}" data-act="rtab" data-id="${k}">${esc(t('rt_'+k))}</button>`).join('')}</div><div class="scroll">${breakdown(sc,tab)}</div></div>
+  <div class="grid3" style="margin-top:20px"><div class="panel"><h3>${esc(t('qc'))}</h3><dl class="kv"><dt>${esc(t('practiceAcc'))}</dt><dd>${(s.practice||[]).map(x=>`${esc(t(x.task))}: ${x.attempts.map(v=>pc(v)).join(' → ')}`).join('<br>')||'–'}</dd><dt>${esc(t('focusLost'))}</dt><dd>${cnt('focus_lost')}</dd><dt>${esc(t('resizes'))}</dt><dd>${cnt('resize')}</dd><dt>${esc(t('dropped'))}</dt><dd>${dropped}</dd><dt>${esc(t('antic'))}</dt><dd>${antic}</dd><dt>${esc(t('inputL'))}</dt><dd>${esc(kmTxt(km))}</dd><dt>${esc(t('settingsL'))}</dt><dd>${s.settings_modified?esc(settingsTxt(s.settings)):esc(t('standard'))}</dd></dl></div>
   <div class="panel"><h3>${esc(t('device'))}</h3><dl class="kv small" dir="ltr"><dt>OS</dt><dd>${esc(s.device_info.os)}</dd><dt>Screen</dt><dd>${esc(s.device_info.screen)}</dd><dt>Viewport</dt><dd>${esc(s.device_info.viewport)}</dd><dt>Field</dt><dd>${esc(s.device_info.field)}</dd><dt>Refresh</dt><dd>${esc(s.device_info.hz)} Hz</dd><dt>${esc(t('software'))}</dt><dd>${esc(s.software_version)}</dd><dt>Stimuli</dt><dd>${esc(STIM.stimulus_set)} v${esc(s.stimulus_set_version)}</dd><dt>${esc(t('seq'))}</dt><dd>${esc(s.trial_sequence_id)}</dd><dt>Session</dt><dd>${esc(s.session_id)}</dd><dt>${esc(t('examinerL'))}</dt><dd>${esc(s.examiner_id)}</dd></dl></div>
   <form class="panel" id="behForm"><h3>${esc(t('behav'))}</h3>${B.map(k=>`<label class="cb"><input type="checkbox" name="beh" value="${k}" ${beh.includes(k)?'checked':''}>${esc(t(k))}</label>`).join('')}<label class="f" style="margin-top:8px">${esc(t('sesNote'))}<textarea id="r_note">${esc(s.researcher_comments)}</textarea></label><div class="row" style="margin-top:10px"><button class="btn go" type="submit">${esc(t('saveNotes'))}</button></div><p class="note">${esc(t('behavNote'))}</p></form></div>
   <p class="note">${esc(t('noInterp'))} ${esc(t('normsNote'))} ${esc(t(DESK?'exportNoteD':'exportNote'))}${s.sample?' '+esc(t('sample')):''}</p>`;
+}
+const settingsTxt=c=>`${t('tF')} ${c.tF}, ${t('tC')} ${c.tC}, ${t('gap')} ${c.fixation}, ${t('screensN')} ${c.screens}, ${t('order')}: ${t(c.order==='fixed'?'ordFixed':'ordRandom')}, ${t('afterResp')}: ${t(c.after==='wait'?'aWait':'aNext')}`;
+
+/* ================= charts as plain SVG strings (used on screen and in PDFs) ================= */
+const CC={blue:'#0b65a8',orange:'#c96f0a',line:'#d3dee7',mute:'#4d6273',ink:'#10202c',bg:'#ffffff'};
+function rtChartSVG(sc,W,H,col){
+  col=col||CC;const m={l:54,r:24,t:20,b:40},Ld=sc.loads,series=[];
+  sc.types.forEach(ty=>[true,false].forEach(p=>series.push({ty,p,c:ty==='feature'?col.blue:col.orange,pts:Ld.map(l=>[l,sc.comb.find(c=>c[0]===ty&&c[1]===l&&c[2]===p)[3].mc])})));
+  const vals=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>v!=null);if(!vals.length)return'';
+  const ymax=Math.ceil((Math.max(...vals)+100)/250)*250,ymin=Math.max(0,Math.floor((Math.min(...vals)-100)/250)*250);
+  const X=i=>m.l+(Ld.length>1?i/(Ld.length-1):.5)*(W-m.l-m.r),Y=v=>H-m.b-(v-ymin)/(ymax-ymin||1)*(H-m.t-m.b);
+  let g='';for(let v=ymin;v<=ymax;v+=250){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col.line}"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="${col.mute}">${v}</text>`}
+  Ld.forEach((l,i)=>g+=`<text x="${X(i)}" y="${H-m.b+24}" text-anchor="middle" font-size="13" fill="${col.mute}">${l}</text>`);
+  series.forEach(s=>{const pts=s.pts.map((p,i)=>[X(i),p[1]]).filter(p=>p[1]!=null);if(!pts.length)return;g+=`<polyline points="${pts.map(p=>p[0]+','+Y(p[1])).join(' ')}" fill="none" stroke="${s.c}" stroke-width="3" ${s.p?'':'stroke-dasharray="7 6"'}/>`;pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${Y(p[1])}" r="5" fill="${s.p?s.c:col.bg}" stroke="${s.c}" stroke-width="2.5"/>`);
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Rubik,Arial">${g}</svg>`;
+}
+function cmpChartSVG(rows,key,W,H,col){
+  col=col||CC;const sids=[...new Set(rows.map(r=>r.sid))],m={l:50,r:20,t:16,b:34};
+  const vals=rows.map(r=>r.g[key]).filter(v=>v!=null);if(!vals.length)return'';
+  let ymin,ymax,step;if(key==='pc'){ymin=Math.max(0,Math.floor((Math.min(...vals)-5)/10)*10);ymax=100;step=10}else{step=250;ymin=Math.max(0,Math.floor((Math.min(...vals)-100)/step)*step);ymax=Math.ceil((Math.max(...vals)+100)/step)*step}
+  const X=i=>m.l+(sids.length>1?i/(sids.length-1):.5)*(W-m.l-m.r),Y=v=>H-m.b-(v-ymin)/(ymax-ymin||1)*(H-m.t-m.b);
+  let g='';for(let v=ymin;v<=ymax;v+=step){if((v-ymin)/step%2&&H<300&&key==='pc')continue;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col.line}"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end" font-size="12" fill="${col.mute}">${v}</text>`}
+  sids.forEach((sid,i)=>{const r=rows.find(x=>x.sid===sid);g+=`<text x="${X(i)}" y="${H-m.b+20}" text-anchor="middle" font-size="12" fill="${col.mute}">${r.no}</text>`});
+  ['feature','conjunction'].forEach(ty=>{const pts=sids.map((sid,i)=>{const r=rows.find(x=>x.sid===sid&&x.type===ty);return r&&r.g[key]!=null?[X(i),Y(r.g[key])]:null}).filter(Boolean),c=ty==='feature'?col.blue:col.orange;if(!pts.length)return;
+    g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="3"/>`;pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${c}"/>`)});
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Rubik,Arial">${g}</svg>`;
+}
+
+/* ================= patient summary graph (screen and PDF): general results only ================= */
+const PS_CSS=`.ps{max-width:560px;margin:18px auto 0;text-align:start}.ps h4{margin:16px 0 8px;font-size:15px;font-weight:500}
+.psbar{display:flex;height:40px;border-radius:10px;overflow:hidden;border:1px solid #c9d5de}.psbar span{display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;min-width:0}
+.psleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:15px}.psleg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-inline-end:6px;vertical-align:-2px}
+.psrt{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px 12px;align-items:center}.psrt .tr{height:22px;background:#e6edf2;border-radius:6px;overflow:hidden}.psrt .fl{height:100%;border-radius:6px}.psrt b{font-variant-numeric:tabular-nums;white-space:nowrap}`;
+function patientSummaryHTML(s){
+  const T=s.trials.filter(x=>x.block_id>0&&x.trial_end_reason!=='session_abort'),a=stats(T);if(!a.n)return'';
+  const segs=[[a.pc,'#5f9e1f','correct'],[a.pe,'#d8312b','errors'],[a.pn,'#8a9aa6','noResp']];
+  const types=['feature','conjunction'].map(ty=>[ty,stats(T.filter(x=>x.search_type===ty))]).filter(([,g])=>g.n&&g.mc!=null),mx=Math.max(1,...types.map(([,g])=>g.mc))*1.15;
+  return `<div class="ps"><h4>${esc(t('psTitle'))}</h4><div class="psbar">${segs.filter(x=>x[0]>0).map(([v,c])=>`<span style="width:${v.toFixed(2)}%;background:${c}">${v>=8?Math.round(v)+'%':''}</span>`).join('')}</div>
+  <div class="psleg">${segs.map(([v,c,k])=>`<span><i style="background:${c}"></i>${esc(t(k))} <b dir="ltr">${Math.round(v)}%</b></span>`).join('')}</div>
+  ${types.length?`<h4>${esc(t('psRt'))}</h4><div class="psrt">${types.map(([ty,g])=>`<span>${esc(t(ty))}</span><div class="tr"><div class="fl" style="width:${(100*g.mc/mx).toFixed(1)}%;background:${ty==='feature'?'#0b65a8':'#c96f0a'}"></div></div><b dir="ltr">${Math.round(g.mc)} ms</b>`).join('')}</div>`:''}</div>`;
+}
+
+/* ================= PDF documents (rendered by the desktop app in a hidden window) ================= */
+const fontHref=()=>{try{return new URL('fonts/rubik.css',location.href).href}catch(e){return'fonts/rubik.css'}};
+const DOC_CSS=`@page{size:A4;margin:14mm 13mm 16mm}*{box-sizing:border-box}body{margin:0;font:9.5pt/1.5 Rubik,Arial,sans-serif;color:#10202c}
+h1{font-size:18pt;margin:0 0 2mm;color:#0a5791}h2{font-size:12.5pt;margin:6mm 0 2mm;color:#0a5791;border-bottom:2px solid #8cc63f;padding-bottom:1mm}
+.word{font-weight:700;font-size:20pt;direction:ltr;display:inline-block;color:#0a5791}.word b{color:#8cc63f}
+table{width:100%;border-collapse:collapse;margin:1mm 0 3mm;break-inside:auto}th,td{border-bottom:1px solid #d3dee7;padding:1.2mm 1.6mm;text-align:start;vertical-align:top}th{background:#eef3f7;font-weight:500;font-size:8.5pt}td.r,th.r{text-align:end}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr{break-inside:avoid}.kp{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm;margin:2mm 0 3mm}.kp div{border:1px solid #d3dee7;border-radius:2mm;padding:2mm}.kp b{display:block;font-size:14pt}.kp span{font-size:8pt;color:#4d6273}
+.hd{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:1mm 4mm;border:1px solid #d3dee7;border-radius:2mm;padding:3mm;margin:2mm 0 3mm}.hd dt{color:#4d6273}.hd dd{margin:0}
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5mm;margin:2mm 0 3mm}.zcell{border:1px solid #d3dee7;border-radius:2mm;padding:2mm 1mm;display:grid;justify-items:center;text-align:center}.zcell b{font-size:12pt}.zn{font-size:7.5pt;color:#4d6273}
+.chip{display:inline-block;border:1px solid #f0c98a;background:#fff6e8;border-radius:9mm;padding:0 2mm;font-size:8pt}.note{color:#4d6273;font-size:8.5pt}.raw td,.raw th{font-size:7.2pt;padding:.6mm 1mm}
+${PS_CSS}.ps{font-size:11pt}.legend{font-size:8pt;color:#4d6273}.big{font-size:44pt;font-weight:700;color:#0a5791;margin:8mm 0 0}.center{text-align:center}`;
+function docWrap(title,body){return `<!DOCTYPE html><html lang="${lang}" dir="${lang==='he'?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="${esc(fontHref())}"><style>${DOC_CSS}</style></head><body>${body}</body></html>`}
+function reportDoc(s,o){
+  const part=S.db.participants.find(x=>x.participant_id===s.participant_id)||{},a0=stats(s.trials.filter(x=>x.block_id>0&&x.trial_end_reason!=='session_abort'));
+  if(o.type==='patient'){
+    const mins=Math.max(1,Math.round(((s.end_time||Date.now())-s.start_time)/60000));
+    return docWrap('VISSTA',`<div class="center" style="padding-top:30mm"><div class="word" style="font-size:40pt">V<b>isst</b>A</div><h1 style="margin-top:8mm">${esc(t('patientSummary'))}</h1><p>${esc(fmtD(s.start_time))}</p>
+    <p style="font-size:13pt;margin-top:10mm">${esc(t('doneSub'))}</p>${s.show_score?patientSummaryHTML(s):''}<p class="note" style="margin-top:6mm">${esc(t('duration'))}: <span dir="ltr">~${mins}</span> ${esc(t('min'))}</p></div>`);
+  }
+  const sc=score(s.trials),a=sc.all,p=PR[s.protocol_id],km=s.response_keys||KEYSETS.arrows,full=o.type==='full';
+  const nm=o.fullname?fullName(part):shortName(part);
+  let b=`<div><span class="word">V<b>isst</b>A</span></div><h1>${esc(t(full?'pFull':'pSummary'))}</h1>`;
+  if(o.header)b+=`<dl class="hd"><dt>${esc(t('pid'))}</dt><dd dir="ltr" style="text-align:start">${esc(s.participant_id)}</dd><dt>${esc(t('name'))}</dt><dd>${esc(nm||'–')}</dd><dt>${esc(t('testNo'))}</dt><dd>${esc(s.test_number??'–')}</dd><dt>${esc(t('date'))}</dt><dd>${esc(fmtT(s.start_time))}</dd>
+    <dt>${esc(t('condition'))}</dt><dd>${(s.tasks||sc.types).map(x=>esc(t(x))).join(', ')}</dd><dt>${esc(t('protocol'))}</dt><dd>${esc(pname(p))} v${esc(s.protocol_version)}</dd><dt>${esc(t('ageAt'))}</dt><dd>${esc(s.age_at_test??'–')}</dd><dt>${esc(t('examinerL'))}</dt><dd>${esc(s.examiner_id)}</dd>
+    <dt>${esc(t('inputL'))}</dt><dd>${esc(kmTxt(km))}</dd><dt>${esc(t('settingsL'))}</dt><dd>${s.settings_modified?`<span class="chip">${esc(t('nonStd'))}</span>`:esc(t('standard'))}</dd><dt>${esc(t('status'))}</dt><dd>${esc(t(s.status))}</dd></dl>`;
+  b+=`<div class="kp"><div><b class="num">${pc(a.pc)}</b><span>${esc(t('correct'))} (${a.n})</span></div><div><b class="num">${pc(a.pe)}</b><span>${esc(t('errors'))}</span></div><div><b class="num">${pc(a.pn)}</b><span>${esc(t('noResp'))}</span></div><div><b class="num">${ms(a.mc)}</b><span>${esc(t('rtCorrect'))}, ${esc(t('medRt'))} ${ms(a.dc)}</span></div><div><b class="num">${a.misses} / ${a.fas}</b><span>${esc(t('misses'))} / ${esc(t('fas'))}</span></div></div>`;
+  if(s.settings_modified)b+=`<p class="note"><span class="chip">${esc(t('nonStd'))}</span> ${esc(settingsTxt(s.settings))}</p>`;
+  if(o.graphs)b+=`<h2>${esc(t('rtByLoad'))}</h2><div class="legend"><span style="color:#0b65a8">━ Feature</span>, <span style="color:#c96f0a">━ Conjunction</span>, ━ ${esc(t('present'))}, ╍ ${esc(t('absent'))}</div><div dir="ltr">${rtChartSVG(sc,680,250)}</div>`;
+  b+=`<h2>${esc(t('byZone'))}</h2>${zoneGrid(sc,true)}${breakdown(sc,'zone')}`;
+  b+=`<h2>${esc(t('rt_load'))}</h2>${breakdown(sc,'load')}<h2>${esc(t('rt_type'))}</h2>${breakdown(sc,'type')}<h2>${esc(t('rt_pres'))}</h2>${breakdown(sc,'pres')}`;
+  if(full)b+=`<h2>${esc(t('rt_comb'))}</h2>${breakdown(sc,'comb')}`;
+  const qc=s.qc_events||[],cnt=k=>qc.filter(e=>e.type===k).length;
+  b+=`<h2>${esc(t('qc'))}</h2><table><tbody><tr><td>${esc(t('practiceAcc'))}</td><td>${(s.practice||[]).map(x=>`${esc(t(x.task))}: ${x.attempts.map(v=>pc(v)).join(' → ')}`).join(', ')||'–'}</td></tr><tr><td>${esc(t('focusLost'))}</td><td>${cnt('focus_lost')}</td></tr><tr><td>${esc(t('dropped'))}</td><td>${s.trials.reduce((q,x)=>q+(x.dropped_frames||0),0)}</td></tr><tr><td>${esc(t('antic'))}</td><td>${s.trials.filter(x=>x.anticipatory).length}</td></tr></tbody></table>`;
+  if((s.behaviour||[]).length||s.researcher_comments)b+=`<h2>${esc(t('behav'))}</h2><p>${(s.behaviour||[]).map(k=>esc(t(k))).join(', ')}</p>${s.researcher_comments?`<p>${esc(s.researcher_comments)}</p>`:''}`;
+  if(full){b+=`<h2>${esc(t('rawData'))}</h2><table class="raw"><thead><tr><th>#</th><th>Block</th><th>${esc(t('type'))}</th><th>${esc(t('present'))}?</th><th class="r">${esc(t('load'))}</th><th>${esc(t('area'))}</th><th>${esc(t('key'))}</th><th class="r">RT</th><th>${esc(t('result'))}</th></tr></thead><tbody>${
+    s.trials.map(x=>`<tr><td class="num">${x.trial_index}</td><td>${x.block_id}</td><td>${esc(t(x.search_type))}</td><td>${esc(t(x.target_present?'present':'absent'))}</td><td class="r num">${x.load_level}</td><td>${x.target_location?esc(x.target_location+'. '+zoneName(x.target_location)):'–'}</td><td>${x.response_key?esc(kLabel(x.response_key)):'–'}</td><td class="r num">${x.rt_ms==null?'–':Math.round(x.rt_ms)}</td><td>${esc(x.error_type)}</td></tr>`).join('')}</tbody></table>`}
+  b+=`<p class="note">${esc(t('noInterp'))} ${esc(t('normsNote'))} VISSTA ${esc(s.software_version)}, ${esc(s.session_id)}.</p>`;
+  return docWrap('VISSTA report',b);
+}
+const pdfName=(s,type)=>{const d=new Date(s.start_time),z=n=>String(n).padStart(2,'0');return `${type==='patient'?'summary':s.participant_id}_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}_${(s.tasks||['session']).join('-')}_${type}.pdf`};
+async function makePdf(s,o,ask){
+  if(!DESK){toast(t('pdfDeskOnly'));return null}
+  try{const f=await DESK.makePdf(reportDoc(s,o),pdfName(s,o.type),ask);if(f){log('export',`${s.session_id} pdf ${o.type}`);save()}return f}catch(e){console.error(e);toast(t('pdfFail'));return null}
+}
+async function autoPdf(s){
+  if(!DESK)return;const f=await makePdf(s,{type:'full',header:true,graphs:true,fullname:false},false);
+  S.autoPdf[s.session_id]=f?{path:f}:{err:true};if(S.op&&!S.running&&!S.patient&&S.tab==='results'&&S.sel===s.session_id)render();
 }
 const LEG=[['conj-LL_ord-1_12',1116,'F'],['conj-LL_ord-1_24',2412,'F'],['conj-LL_ord-1_4',1563,'S'],['conj-LL_ord-1_8',1350,'S'],['conj-LL_ord-2_12',818,'F'],['conj-LL_ord-2_24',2029,'S'],['conj-LL_ord-2_4',686,'F'],['conj-LL_ord-2_8',466,'F']];
 const LEGREP={all:[37.5,1305],4:[50,1476.333],8:[0,466],12:[0,1116],24:[75,1838.5]};
@@ -482,54 +655,64 @@ function legacyTable(){
   const row=(lbl,rep,v)=>{const bad=Math.abs(rep[0]-v[0])>.5||Math.abs(rep[1]-v[1])>.5;return`<tr><td>${esc(lbl)}</td><td class="r num">${rep[0]}% / ${Math.round(rep[1])}</td><td class="r num">${Math.round(v[0]*10)/10}% / ${Math.round(v[1])}</td><td class="r"><span class="chip ${bad?'bad':'ok'}">${bad?'≠':'='}</span></td></tr>`};
   return `<div class="scroll"><table><thead><tr><th></th><th class="r">${esc(t('reported'))}</th><th class="r">${esc(t('recomputed'))}</th><th></th></tr></thead><tbody>${row(t('overall'),LEGREP.all,g(LEG))}${sz.map(n=>row(n+' '+t('distractors'),LEGREP[n],g(by(n)))).join('')}</tbody></table></div>`;
 }
-const CSVH=['participant_id','session_id','protocol_id','protocol_version','stimulus_set_version','software_version','trial_sequence_id','examiner_id','trial_index','block_id','search_type','target_present','load_level','fixation_duration_ms','distractor_count','target_id','target_location','stimulus_ids','timeout_ms','response_key','response_meaning','rt_ms','correct','error_type','trial_end_reason','anticipatory','dropped_frames','focus_lost'];
+const CSVH=['participant_id','session_id','protocol_id','protocol_version','stimulus_set_version','software_version','trial_sequence_id','examiner_id','trial_index','block_id','search_type','target_present','load_level','fixation_duration_ms','distractor_count','target_id','target_location','target_area','stimulus_ids','timeout_ms','response_key','response_meaning','rt_ms','correct','error_type','trial_end_reason','anticipatory','dropped_frames','focus_lost'];
 const csvTrials=s=>[CSVH.join(',')].concat(s.trials.map(x=>{const o={...x,...{participant_id:s.participant_id,session_id:s.session_id,protocol_id:s.protocol_id,protocol_version:s.protocol_version,stimulus_set_version:s.stimulus_set_version,software_version:s.software_version,trial_sequence_id:s.trial_sequence_id,examiner_id:s.examiner_id},stimulus_ids:x.stimulus_ids.join(';')};return CSVH.map(k=>o[k]??'').join(',')})).join('\n');
 function csvSum(s){const sc=score(s.trials),r=(k,v,g)=>[k,v,g.n,g.pc?.toFixed(2)??'',g.pe?.toFixed(2)??'',g.pn?.toFixed(2)??'',g.mc?.toFixed(1)??'',g.dc?.toFixed(1)??'',g.me?.toFixed(1)??'',g.de?.toFixed(1)??'',g.misses,g.fas].join(',');
   return['grouping,value,trials,correct_pct,error_pct,no_response_pct,rt_correct_mean,rt_correct_median,rt_error_mean,rt_error_median,misses,false_alarms',r('all','',sc.all),...sc.byType.map(([ty,g])=>r('search_type',ty,g)),...sc.byLoad.map(([ty,l,g])=>r('search_type_load',ty+'_'+l,g)),...sc.byPres.map(([p,g])=>r('target_present',p,g)),...sc.byZone.map((g,i)=>r('target_location',i+1,g)),...sc.comb.map(([ty,l,p,g])=>r('type_load_presence',`${ty}_${l}_${p?'present':'absent'}`,g))].join('\n')}
 
 /* ================= assessment engine (participant screen) ================= */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function fitField(){const b=$('#fieldbox'),W=innerWidth,H=innerHeight-34;let w=W,h=W*9/16;if(h>H){h=H;w=H*16/9}b.style.width=Math.floor(w)+'px';b.style.height=Math.floor(h)+'px'}
-function keyName(e){if(e.ctrlKey&&e.code==='KeyQ')return'abort';if(e.ctrlKey&&e.code==='KeyS')return'resume';if(e.ctrlKey||e.altKey||e.metaKey)return'mod';if(e.code==='Digit5')return'next';if(e.code==='KeyR')return'repeat';if(e.code==='ArrowRight'||e.code==='ArrowLeft')return e.code;if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key))return'mod';return'other'}
+function fitField(){const b=$('#fieldbox'),W=innerWidth,H=innerHeight-74;let w=W,h=W*9/16;if(h>H){h=H;w=H*16/9}b.style.width=Math.floor(w)+'px';b.style.height=Math.floor(h)+'px'}
+/* examiner keys first; everything else is passed on as its key code (or Mouse0 / Mouse2) */
+function keyName(e){if(e.ctrlKey&&e.code==='KeyQ')return'abort';if(e.ctrlKey&&e.code==='KeyS')return'resume';if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key))return'mod';if(e.ctrlKey||e.altKey||e.metaKey)return'mod';if(e.code==='Space')return'next';if(e.code==='KeyR')return'repeat';return e.code}
 function waitKeys(allowed){return new Promise(res=>{S.onKey=(k,e)=>{if(allowed.includes(k)){S.onKey=null;res(k)}}})}
-function pmsg(html,exam,cursor){const m=$('#pmsg');m.innerHTML=`<div class="in">${html}</div>`;m.hidden=!html;$('#field').innerHTML='';$('#exam').textContent=exam||''}
+function pmsg(html,exam){const m=$('#pmsg');m.innerHTML=`<div class="in">${html}</div>`;m.hidden=!html;$('#field').innerHTML='';$('#exam').textContent=exam||''}
 function remind(){const r=$('#remind');r.textContent=S.it.arrowsOnly;r.hidden=false;clearTimeout(S.rt);S.rt=setTimeout(()=>r.hidden=true,900)}
-const keysHtml=(hit)=>`<div class="keys" dir="ltr"><div class="key ${hit==='ArrowLeft'?'hit':''}"><i>←</i><span dir="${S.it.dir}">${esc(S.it.no)}</span></div><div class="key ${hit==='ArrowRight'?'hit':''}"><i>→</i><span dir="${S.it.dir}">${esc(S.it.yes)}</span></div></div>`;
+const mouseSvg=left=>`<svg width="46" height="62" viewBox="0 0 46 62"><path d="M23 3C11 3 3 11 3 23v16c0 12 8 20 20 20s20-8 20-20V23C43 11 35 3 23 3z" fill="#fff" stroke="#24323d" stroke-width="3"/><path d="${left?'M21 5C11 6 5 13 5 23v3h16z':'M25 5c10 1 16 8 16 18v3H25z'}" fill="#8cc63f"/><path d="M23 3v24M3 27h40" stroke="#24323d" stroke-width="3"/></svg>`;
+const keyGlyph=code=>code==='ArrowLeft'?'←':code==='ArrowRight'?'→':code==='Mouse0'?mouseSvg(true):code==='Mouse2'?mouseSvg(false):`<span style="font-size:34px">${esc(kLabel(code))}</span>`;
+/* two answer boxes, "Yes" first: with the arrows Yes is on the left, as in the manual */
+const keysHtml=hit=>`<div class="keys" dir="ltr"><div class="key ${hit===S.km.present?'hit':''}"><i>${keyGlyph(S.km.present)}</i><span dir="${S.it.dir}">${esc(S.it.yes)}</span></div><div class="key ${hit===S.km.absent?'hit':''}"><i>${keyGlyph(S.km.absent)}</i><span dir="${S.it.dir}">${esc(S.it.no)}</span></div></div>`;
 function trial(tr,i,practice){return new Promise(res=>{
-  const fld=$('#field'),W=fld.clientWidth,H=fld.clientHeight,qc={dropped:0,focus:false};let t0=0,done=false,wt,tt;S.curQc=qc;
+  const fld=$('#field'),W=fld.clientWidth,H=fld.clientHeight,qc={dropped:0,focus:false},cfg=S.cfg,km=S.km,limit=tr.type==='feature'?cfg.tF:cfg.tC;let t0=0,done=false,wt,tt,resp=null;S.curQc=qc;
   pmsg('');fld.innerHTML=`<path d="M${W/2-16} ${H/2}H${W/2+16}M${W/2} ${H/2-16}V${H/2+16}" stroke="#24323d" stroke-width="4"/>`;
-  const fin=(key,rt,reason)=>{if(done)return;done=true;clearTimeout(tt);clearTimeout(wt);S.onKey=null;S.frameMon=null;fld.innerHTML='';res(record(tr,i,key,rt,reason,qc))};
-  S.onKey=(k,e)=>{if(k==='abort'){if(done)return;done=true;clearTimeout(tt);clearTimeout(wt);S.onKey=null;S.frameMon=null;fld.innerHTML='';res({abort:true,tr})}else if(!t0)return;else if(k==='ArrowRight'||k==='ArrowLeft'){const now=(!e.timeStamp||e.timeStamp>1e12)?performance.now():e.timeStamp;fin(k,Math.max(0,now-t0),'response')}else if(k==='other'||k==='next'||k==='repeat')remind()};
+  const fin=(key,rt,reason)=>{if(done)return;done=true;clearTimeout(tt);clearTimeout(wt);S.onKey=null;S.frameMon=null;fld.innerHTML='';res(record(tr,i,key,rt,reason,qc,km,cfg))};
+  S.onKey=(k,e)=>{
+    if(k==='abort'){if(done)return;done=true;clearTimeout(tt);clearTimeout(wt);S.onKey=null;S.frameMon=null;fld.innerHTML='';res({abort:true,tr});return}
+    if(!t0)return;
+    if(k===km.present||k===km.absent){if(resp)return;const now=(!e.timeStamp||e.timeStamp>1e12)?performance.now():e.timeStamp,rt=Math.max(0,now-t0);resp={k,rt};if(cfg.after==='next')fin(k,rt,'response');return}
+    if(k!=='mod'&&k!=='resume')remind()};
   wt=setTimeout(()=>{if(done)return;fld.innerHTML=fieldSVG(tr.items,W,H);requestAnimationFrame(()=>requestAnimationFrame(ts=>{if(done)return;t0=performance.now();let last=ts,iv=1000/S.hz;
     S.frameMon=x=>{const gap=x-last;if(gap>iv*1.5)qc.dropped+=Math.round(gap/iv)-1;last=x};
-    tt=setTimeout(()=>fin(null,null,'timeout'),COMMON.timeout_ms[tr.type])}))},COMMON.fixation_ms);
+    tt=setTimeout(()=>resp?fin(resp.k,resp.rt,'response'):fin(null,null,'timeout'),limit)}))},cfg.fixation);
 })}
 function frameLoop(ts){if(!S.running)return;S.frameMon&&S.frameMon(ts);requestAnimationFrame(frameLoop)}
 const okSvg=ok=>`<svg class="pfb" viewBox="0 0 120 120">${ok?'<circle cx="60" cy="60" r="56" fill="#8cc63f"/><path d="M34 62l17 17 36-38" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="60" cy="60" r="56" fill="#d8312b"/><path d="M40 40l40 40M80 40l-40 40" stroke="#fff" stroke-width="12" stroke-linecap="round"/>'}</svg>`;
 async function startAssessment(){
-  const wz=S.wz,p=PR[wz.proto],part=S.db.participants.find(x=>x.participant_id===wz.pid),order={fc:['feature','conjunction'],cf:['conjunction','feature'],f:['feature'],c:['conjunction']}[wz.tasks];
-  const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;let seqs;
-  try{seqs=order.map((ty,k)=>buildSequence(p,ty,seed+k))}catch(err){modal(`<p>${esc(String(err.message))}</p>`,[['x','OK']]);return}
-  const ov=$('#run');S.it=IT[wz.ilang];S.running=true;if(DESK)DESK.sessionState(true);ov.hidden=false;ov.dir=S.it.dir;ov.lang=wz.ilang;fitField();
+  const wz=S.wz,p=PR[wz.proto],part=S.db.participants.find(x=>x.participant_id===wz.pid),order={fc:['feature','conjunction'],f:['feature'],c:['conjunction']}[wz.tasks],cfg={...wz.cfg},km={...wz.km};
+  const seed=cfg.order==='fixed'?FIXED_SEED:(Date.now()^Math.floor(Math.random()*1e9))>>>0;let seqs;
+  try{seqs=order.map((ty,k)=>buildSequence(p,ty,seed+k).slice(0,cfg.screens))}catch(err){modal(`<p>${esc(String(err.message))}</p>`,[['x','OK']]);return}
+  const ov=$('#run');S.it=IT[wz.ilang];S.cfg=cfg;S.km=km;S.running=true;if(DESK)DESK.sessionState(true);ov.hidden=false;ov.dir=S.it.dir;ov.lang=wz.ilang;fitField();
   try{await ov.requestFullscreen?.()}catch(e){}await sleep(150);fitField();S.hz=await measureHz()||S.hz;
   const fb=$('#fieldbox'),ses={session_id:'S-'+Date.now().toString(36).toUpperCase(),participant_id:part.participant_id,date:Date.now(),start_time:Date.now(),end_time:null,status:'in_progress',protocol_id:p.protocol_id,protocol_version:p.protocol_version,stimulus_set_version:STIM.version,tasks:order,trial_sequence_id:seed,examiner_id:S.op.id,researcher_comments:wz.note,software_version:SW,
+    settings:cfg,settings_modified:!isStd(cfg),response_keys:km,show_score:wz.showScore,
     instr_lang:wz.ilang,instr_version:wz.iver,test_number:S.db.sessions.filter(s=>s.participant_id===part.participant_id).length+1,age_at_test:ageOf(part.dob)??part.age,diagnosis_at_test:part.diagnosis,
     device_info:{os:S.info?S.info.os:((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||''),ua:navigator.userAgent.slice(0,140),screen:`${screen.width}×${screen.height}`,viewport:`${innerWidth}×${innerHeight}`,dpr:devicePixelRatio,hz:S.hz,field:`${fb.clientWidth}×${fb.clientHeight}`},practice:[],qc_events:[],behaviour:[],trials:[]};
-  S.ses=ses;S.db.sessions.push(ses);log('session started',`${ses.session_id} ${part.participant_id} ${p.protocol_id}`);save();requestAnimationFrame(frameLoop);
+  S.ses=ses;S.db.sessions.push(ses);log('session started',`${ses.session_id} ${part.participant_id} ${p.protocol_id}${ses.settings_modified?' non-standard settings':''}`);save();requestAnimationFrame(frameLoop);
   const it=S.it,ver=it[wz.iver],X=it;let aborted=false;
-  const abortFlow=async(tr)=>{pmsg(`<h2>${esc(X.paused)}</h2>`,X.exQ);const k=await waitKeys(['abort','next']);if(k==='abort'){if(tr)ses.trials.push({...record(tr,ses.trials.length,null,null,'session_abort',{})});aborted=true;return true}return false};
+  const abortFlow=async(tr)=>{pmsg(`<h2>${esc(X.paused)}</h2>`,X.exQ);const k=await waitKeys(['abort','next']);if(k==='abort'){if(tr)ses.trials.push(record(tr,ses.trials.length,null,null,'session_abort',{},km,cfg));aborted=true;return true}return false};
   const examStep=async(html,ex)=>{pmsg(html,ex||X.ex5);for(;;){const k=await waitKeys(['next','abort']);if(k==='next')return true;if(await abortFlow(null))return false;pmsg(html,ex||X.ex5)}};
   const legend=ty=>`<div class="keys">${icon(STIM.tasks[ty].target)}<span style="font-size:28px">≠</span>${STIM.tasks[ty].distractors.map(icon).join('')}</div>`;
+  const press=code=>X.press.replace('{k}',kPhrase(X,code));
   main:{
-    if(!await examStep(`<h2>${esc(ver.main)}</h2><p>${esc(ver.how)}</p>${keysHtml()}`))break main;
-    pmsg(`<h2>${esc(X.keyCheck)}</h2><p>${esc(X.pressR)}</p>${keysHtml()}`,'');{const k=await waitKeys(['ArrowRight','abort']);if(k==='abort'&&await abortFlow(null))break main}
-    pmsg(`<h2>${esc(X.keyCheck)}</h2><p>${esc(X.pressL)}</p>${keysHtml('ArrowRight')}`,'');{const k=await waitKeys(['ArrowLeft','abort']);if(k==='abort'&&await abortFlow(null))break main}
-    pmsg(`<h2>${esc(X.keyCheck)}</h2>${keysHtml('ArrowLeft')}`,'');await sleep(600);
+    if(!await examStep(`<h2>${esc(ver.main)}</h2><p>${esc(fillKeys(ver.how,X,km))}</p>${keysHtml()}`))break main;
+    pmsg(`<h2>${esc(X.keyCheck)}</h2><p>${esc(press(km.present))}</p>${keysHtml()}`,'');{const k=await waitKeys([km.present,'abort']);if(k==='abort'&&await abortFlow(null))break main}
+    pmsg(`<h2>${esc(X.keyCheck)}</h2><p>${esc(press(km.absent))}</p>${keysHtml(km.present)}`,'');{const k=await waitKeys([km.absent,'abort']);if(k==='abort'&&await abortFlow(null))break main}
+    pmsg(`<h2>${esc(X.keyCheck)}</h2>${keysHtml(km.absent)}`,'');await sleep(600);
     for(let ti=0;ti<order.length;ti++){const ty=order[ti],seq=seqs[ti],pr={task:ty,attempts:[]};ses.practice.push(pr);
       if(!await examStep(`<h2>${esc(ver.main)}</h2><p>${esc(it[ty])}</p>${legend(ty)}<p>${esc(X.practice)}</p>`))break main;
       for(let att=0;att<=p.practice.max_repeats;att++){
         const set=practiceSet(p,ty,seed+100+ti*10+att);let ok=0;
-        for(let i=0;i<set.length;i++){const r=await trial(set[i],i,true);if(r.abort){if(await abortFlow(null))break main;i--;continue}if(r.error_type==='correct')ok++;pmsg('');$('#field').innerHTML='';$('#pmsg').hidden=false;$('#pmsg').innerHTML=okSvg(r.error_type==='correct');await sleep(600)}
+        for(let i=0;i<set.length;i++){const r=await trial(set[i],i,true);if(r.abort){if(await abortFlow(null))break main;i--;continue}if(r.error_type==='correct')ok++;pmsg('');$('#pmsg').hidden=false;$('#pmsg').innerHTML=okSvg(r.error_type==='correct');await sleep(600)}
         const acc=Math.round(100*ok/set.length);pr.attempts.push(acc);save();
         const canRepeat=acc<p.practice.pass_pct&&att<p.practice.max_repeats;
         pmsg(`<h2>${esc(X.pAcc)}: <span dir="ltr">${acc}%</span></h2>`,canRepeat?X.exR:X.ex5);
@@ -544,42 +727,77 @@ async function startAssessment(){
     }
   }
   ses.end_time=Date.now();ses.status=aborted?'aborted':'completed';log('session '+ses.status,`${ses.session_id}, ${ses.trials.length} trials`);await save();
-  await examStep(`<h2>${esc(X.thanks)}</h2>`);
+  autoPdf(ses);   /* full examiner report, saved to Documents/VISSTA/Reports in the background */
+  /* last participant screen: minimal and encouraging, no diagnosis words, no detailed numbers */
+  const a=stats(ses.trials.filter(x=>x.block_id>0&&x.trial_end_reason!=='session_abort'));
+  pmsg(`<h2>${esc(X.done)}</h2><p>${esc(X.doneSub)}</p>`,X.exEnd);
+  await waitKeys(['next','abort']);
   S.running=false;S.onKey=null;if(DESK)DESK.sessionState(false);try{document.fullscreenElement&&await document.exitFullscreen()}catch(e){}
-  ov.hidden=true;S.last=Date.now();S.wz=null;S.tab='results';S.sel=ses.session_id;render();
+  ov.hidden=true;S.last=Date.now();S.wz=null;S.tab='results';S.sel=ses.session_id;S.patient=ses.session_id;render();
 }
 window.addEventListener('blur',()=>{if(S.running&&S.ses){S.ses.qc_events.push({t:Date.now(),type:'focus_lost',trial:S.ses.trials.length+1});if(S.curQc)S.curQc.focus=true}});
 document.addEventListener('visibilitychange',()=>{if(S.running&&S.ses&&document.hidden){S.ses.qc_events.push({t:Date.now(),type:'focus_lost',trial:S.ses.trials.length+1});if(S.curQc)S.curQc.focus=true}});
 window.addEventListener('resize',()=>{if(S.running&&S.ses){S.ses.qc_events.push({t:Date.now(),type:'resize',trial:S.ses.trials.length+1});fitField()}});
 
 /* ================= events ================= */
-document.addEventListener('keydown',e=>{S.last=Date.now();if(!S.running)return;e.preventDefault();if(e.repeat)return;const k=keyName(e);if(k!=='mod'&&S.onKey)S.onKey(k,e)},true);
+document.addEventListener('keydown',e=>{S.last=Date.now();
+  if(!S.running&&S.wz&&S.wz.capture){e.preventDefault();if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key))return;const w=S.wz.capture;S.wz.capture=null;if(!RESERVED.includes(e.code))S.wz.km[w]=e.code;render();return}
+  if(!S.running)return;e.preventDefault();if(e.repeat)return;const k=keyName(e);if(k!=='mod'&&S.onKey)S.onKey(k,e)},true);
+/* mouse buttons as answer keys during a session (left = Mouse0, right = Mouse2) */
+document.addEventListener('mousedown',e=>{if(!S.running)return;if(e.button!==0&&e.button!==2)return;e.preventDefault();S.onKey&&S.onKey('Mouse'+e.button,e)},true);
+document.addEventListener('contextmenu',e=>{if(S.running)e.preventDefault()});
 document.addEventListener('pointerdown',()=>S.last=Date.now());
+async function askPin(){
+  const v=await modal(`<h3>${esc(t('clinView'))}</h3><p>${esc(t('enterPin'))}</p><label class="f">${esc(S.op.name)}<input type="password" id="pinChk" inputmode="numeric" autocomplete="off"></label><p class="err" id="pinErr"></p>`,[['ok',t('open'),'go'],['x',t('cancel')]],true);
+  if(v!=='ok')return false;const pin=$('#pinChk')?$('#pinChk').value:'';if(await verifyPin(pin))return true;toast(t('wrongPin'));return false;
+}
+async function pdfMenu(s){
+  const v=await modal(`<h3>${esc(t('pdfT'))}</h3><fieldset style="border:0;padding:0;margin:0;display:grid;gap:4px"><legend class="mute small">${esc(t('pdfType'))}</legend>
+  ${[['full','pFull'],['summary','pSummary'],['patient','pPatient']].map(([k,l],i)=>`<label class="cb"><input type="radio" name="ptype" value="${k}" ${i===0?'checked':''}>${esc(t(l))}</label>`).join('')}</fieldset>
+  <div style="display:grid;gap:2px"><label class="cb"><input type="checkbox" id="o_head" checked>${esc(t('optHeader'))}</label><label class="cb"><input type="checkbox" id="o_graph" checked>${esc(t('optGraphs'))}</label><label class="cb"><input type="checkbox" id="o_name">${esc(t('optName'))}</label></div>`,
+  [['make',t('makePdf'),'go'],['as',t('saveAs')],['x',t('cancel')]],true);
+  if(v==='x')return;const m=$('#modal'),o={type:(m.querySelector('[name=ptype]:checked')||{}).value||'full',header:$('#o_head').checked,graphs:$('#o_graph').checked,fullname:$('#o_name').checked};
+  const f=await makePdf(s,o,v==='as');if(f){S.lastPdf=f;const r=await modal(`<p><b>${esc(t('pdfSaved'))}</b></p><p class="small" dir="ltr">${esc(f)}</p>`,[['open',t('openPdf'),'go'],['show',t('showFolder')],['x','OK']]);if(r==='open')DESK.openPath(f);else if(r==='show')DESK.showInFolder(f)}
+}
 document.addEventListener('click',async e=>{
-  const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;S.sel=null;S.selP=null;render();return}
-  const a=e.target.closest('[data-act]');if(!a||!S.db)return;const act=a.dataset.act,id=a.dataset.id,wz=S.wz;
+  const tb=e.target.closest('[data-tab]');if(tb){if(S.patient)return;S.tab=tb.dataset.tab;S.sel=null;S.selP=null;render();return}
+  const a=e.target.closest('[data-act]');if(!a||!S.db)return;const act=a.dataset.act,id=a.dataset.id,wz=S.wz;if(a.tagName==='A')e.preventDefault();
+  const cur=()=>S.db.sessions.find(x=>x.session_id===S.sel);
   if(act==='pickP'){wz.pid=id;render()}
   else if(act==='wzNext'){wz.step++;render();scrollTo(0,0)}
-  else if(act==='wzBack'){wz.step--;render()}
+  else if(act==='wzBack'){wz.step--;wz.capture=null;render()}
   else if(act==='pickProto'){wz.proto=id;render()}
   else if(act==='pickTasks'){wz.tasks=id;render()}
+  else if(act==='pickKeys'){wz.km={...KEYSETS[id]};wz.capture=null;render()}
+  else if(act==='capKey'){wz.capture=wz.capture===id?null:id;render()}
+  else if(act==='unlockCfg'&&isAdmin()){wz.unlocked=true;render()}
+  else if(act==='relock'){wz.unlocked=false;wz.cfg={...STD};render()}
   else if(act==='start')startAssessment();
   else if(act==='goAssess'){S.tab='assess';S.wz=null;render()}
   else if(act==='assessP'){S.tab='assess';S.wz=newWz();S.wz.pid=id;S.wz.step=2;render()}
   else if(act==='openP'){S.selP=id;render()}
   else if(act==='backP'){S.selP=null;render()}
-  else if(act==='openS'){S.tab='results';S.sel=id;render();scrollTo(0,0)}
+  else if(act==='openS'){S.tab='results';S.sel=id;S.rtab='zone';render();scrollTo(0,0)}
   else if(act==='backR'){S.sel=null;render()}
-  else if(act==='csv'||act==='sum'){const s=S.db.sessions.find(x=>x.session_id===S.sel),txt=act==='csv'?csvTrials(s):csvSum(s);log('export',`${s.session_id} ${act}`);save();if(DESK){const f=await DESK.saveFile(`${s.participant_id}_${s.session_id}_${act==='csv'?'trials':'summary'}.csv`,txt);if(f)toast(t('saved')+': '+f)}else copy(txt)}
-  else if(act==='pdf'&&DESK){const s=S.db.sessions.find(x=>x.session_id===S.sel),ds=[...document.querySelectorAll('details')],was=ds.map(d=>d.open);ds.forEach(d=>d.open=true);log('export',`${s.session_id} pdf`);save();try{const f=await DESK.savePdf(`${s.participant_id}_${s.session_id}_report.pdf`);if(f)toast(t('saved')+': '+f)}finally{ds.forEach((d,i)=>d.open=was[i])}}
+  else if(act==='rtab'){S.rtab=id;render()}
+  else if(act==='newAfter'){if(await askPin()){log('new assessment after session',S.patient);S.patient=null;S.tab='assess';S.wz=null;S.sel=null;render();scrollTo(0,0)}}
+  else if(act==='clin'){if(await askPin()){log('clinician view opened',S.patient);S.patient=null;S.tab='results';render();scrollTo(0,0)}}
+  else if(act==='pdfPatient'){const s=S.db.sessions.find(x=>x.session_id===S.patient);const f=await makePdf(s,{type:'patient'},false);if(f){toast(t('pdfSaved'));DESK.openPath(f)}}
+  else if(act==='pdfMenu')pdfMenu(cur());
+  else if(act==='openAuto'){const x=S.autoPdf[S.sel];if(x&&x.path)DESK.openPath(x.path)}
+  else if(act==='showAuto'){const x=S.autoPdf[S.sel];if(x&&x.path)DESK.showInFolder(x.path)}
+  else if(act==='againAuto'){const s=cur();S.autoPdf[s.session_id]=undefined;await autoPdf(s);render();const x=S.autoPdf[s.session_id];if(x&&x.path){toast(t('pdfSaved'));DESK.openPath(x.path)}}
+  else if(act==='csv'||act==='sum'){const s=cur(),txt=act==='csv'?csvTrials(s):csvSum(s);log('export',`${s.session_id} ${act}`);save();if(DESK){const f=await DESK.saveFile(`${s.participant_id}_${s.session_id}_${act==='csv'?'trials':'summary'}.csv`,txt);if(f)toast(t('saved')+': '+f)}else copy(txt)}
   else if(act==='openData'&&DESK)DESK.openFolder('data');
   else if(act==='openExp'&&DESK)DESK.openFolder('exports');
+  else if(act==='openRep'&&DESK)DESK.openFolder('reports');
   else if(act==='checks'){S.checks=null;render();runChecks()}
   else if(act==='copyProto')copy(JSON.stringify(PROTOCOLS,null,2));
   else if(act==='copyStim')copy(JSON.stringify(STIM,null,2));
 });
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-  if(f.id==='npForm'){const wz=S.wz,v=k=>$('#'+k).value.trim(),np={participant_id:v('np_id').toUpperCase(),dob:v('np_dob'),gender:v('np_gender'),group:v('np_group'),diagnosis:v('np_diag'),diag_other:v('np_other'),comments:v('np_comments')},err={};
+  if(f.id==='npForm'){const wz=S.wz,v=k=>($('#'+k)?$('#'+k).value:'').trim(),np={participant_id:v('np_id').toUpperCase(),first_name:v('np_fname'),last_name:v('np_lname'),dob:v('np_dob'),gender:v('np_gender'),group:v('np_group'),diagnosis:v('np_diag'),diag_other:v('np_other'),comments:v('np_comments')},err={};
+    if(!np.first_name)err.np_fname=t('required');if(!np.last_name)err.np_lname=t('required');
     if(!/^[A-Z]{2,5}-\d{3,6}$/.test(np.participant_id))err.np_id='ONO-0001';else if(S.db.participants.some(p=>p.participant_id===np.participant_id))err.np_id=t('idTaken');
     if(!np.dob||ageOf(np.dob)<2)err.np_dob=t('required');['gender','group'].forEach(k=>{if(!np[k])err['np_'+k]=t('required')});if(!np.diagnosis)err.np_diag=t('required');
     wz.np=np;wz.err=err;if(Object.keys(err).length){render();return}
@@ -590,16 +808,23 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='pq'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#pq');q.focus();q.setSelectionRange(pos,pos)}else if(id==='w_note'&&S.wz)S.wz.note=e.target.value});
 document.addEventListener('change',e=>{const id=e.target.id,wz=S.wz;if(!wz)return;
   if(id==='np_diag'){wz.np.diagnosis=e.target.value;$('#np_otherL').hidden=e.target.value!=='other'}
-  else if(id==='w_ilang'){wz.ilang=e.target.value;render()}else if(id==='w_iver'){wz.iver=e.target.value;render()}else if(id==='w_quiet'){wz.quiet=e.target.checked;render()}});
+  else if(id==='w_ilang'){wz.ilang=e.target.value;render()}else if(id==='w_iver'){wz.iver=e.target.value;render()}else if(id==='w_quiet'){wz.quiet=e.target.checked;render()}else if(id==='w_score'){wz.showScore=e.target.checked}
+  else if(id.startsWith('c_')&&isAdmin()&&wz.unlocked){const c=wz.cfg,n=(v,mn,mx)=>Math.min(mx,Math.max(mn,Math.round(+v||mn)));
+    if(id==='c_tF')c.tF=n(e.target.value,1000,10000);else if(id==='c_tC')c.tC=n(e.target.value,1000,10000);else if(id==='c_fix')c.fixation=n(e.target.value,100,2000);
+    else if(id==='c_scr')c.screens=+e.target.value;else if(id==='c_ord')c.order=e.target.value;else if(id==='c_aft')c.after=e.target.value;render()}});
+async function verifyPin(pin){
+  if(!hasCrypto){const o=OPS.find(x=>x.id===S.op.id);return!!o&&o.pin===pin}
+  const o=S.vault.ops.find(x=>x.id===S.op.id);try{const k=await kek(pin,ub(o.salt));await crypto.subtle.unwrapKey('raw',ub(o.wk),k,{name:'AES-GCM',iv:ub(o.iv)},{name:'AES-GCM'},true,['encrypt','decrypt']);return true}catch(e){return false}
+}
 async function doLogin(){$('#loginErr').textContent='';try{await unlock($('#opSel').value,$('#pinIn').value);$('#pinIn').value='';
-  S.recovered=0;S.db.sessions.forEach(s=>{if(s.status==='in_progress'){s.status='incomplete';s.end_time=s.end_time||Date.now();S.recovered++;S.db.audit.unshift({t:Date.now(),who:'system',a:'session recovered as incomplete',d:s.session_id})}});
+  if((S.db.v||2)<3){S.db.v=3;S.db.audit.unshift({t:Date.now(),who:'system',a:'data upgraded to v3',d:''})}S.patient=null;S.autoPdf={};S.recovered=0;S.db.sessions.forEach(s=>{if(s.status==='in_progress'){s.status='incomplete';s.end_time=s.end_time||Date.now();S.recovered++;S.db.audit.unshift({t:Date.now(),who:'system',a:'session recovered as incomplete',d:s.session_id})}});
   S.last=Date.now();log('sign in',S.op.role);save();const h=location.hash.slice(1);S.tab=TABS.includes(h)?h:'assess';S.wz=null;render();runChecks()}catch(err){console.error(err);$('#loginErr').textContent=t('wrongPin')}}
-function lock(){if(S.running)return;if(S.op)log('locked');save().then(()=>{S.key=null;S.db=null;S.op=null;S.sel=null;S.wz=null;renderLogin()})}
+function lock(){if(S.running)return;if(S.op)log('locked');save().then(()=>{S.key=null;S.db=null;S.op=null;S.sel=null;S.wz=null;S.patient=null;renderLogin()})}
 $('#lockBtn').onclick=lock;
 const flip=()=>{lang=lang==='he'?'en':'he';try{localStorage.setItem('vissta.lang',lang)}catch(e){}S.db?render():renderLogin()};
 $('#langBtn').onclick=flip;$('#langBtn2').onclick=flip;
 setInterval(()=>{if(S.op&&!S.running&&Date.now()-S.last>10*60000)lock()},15000);
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.db&&!S.running&&TABS.includes(h)&&h!==S.tab){S.tab=h;S.sel=null;render()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.db&&!S.running&&!S.patient&&TABS.includes(h)&&h!==S.tab){S.tab=h;S.sel=null;render()}});
 (async function boot(){applyLang();if(DESK){try{S.info=await DESK.info()}catch(e){}}if(hasCrypto){S.vault=await readVault();if(!S.vault||!S.vault.ct)await createVault()}renderLogin()})();
 }
 </script>
