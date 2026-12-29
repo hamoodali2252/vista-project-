@@ -1,26 +1,33 @@
 # VISSTA – Visual Spatial Search Task
 
-A rebuild of VISSTA, a computerized tool for assessing visual spatial attention. It is a joint project of HIT and Ono, and this repository holds a working prototype (v0.2.0) that runs locally on a Windows PC, offline.
+A rebuild of VISSTA, a computerized assessment of visual-spatial attention, for the HIT × Ono project. This repository holds a working prototype (v0.3.2) that runs offline on **Windows and macOS**.
 
-## ⬇️ Download the app (Windows)
+## ⬇️ Download the app
 
-**[Download VISSTA from Google Drive](https://drive.google.com/drive/folders/1H9IfkOpUnrAK3PfKNtx67LwtCsfqeJwE?usp=sharing)**
+**[Latest release: download here](https://github.com/hamoodali2252/vista-project-/releases/latest)**
 
-1. Download the app's zip file from the Drive folder. Google may say the file is too large to scan for viruses; click **Download anyway**.
-2. Unzip it anywhere, for example `C:\VISSTA`.
-3. Open the unzipped folder and double-click **`VISSTA.exe`**. Nothing needs to be installed.
-4. If Windows SmartScreen warns about an unknown publisher, click **More info**, then **Run anyway**. The app is not code-signed yet.
-5. Sign in with a sample examiner: **Dr. Admin, PIN `1234`**, or **Examiner, PIN `0000`**.
+Under **Assets**, pick the file for your computer:
 
-The app works without internet. Data is saved encrypted in `%APPDATA%\VISSTA\data`, and exports go to `Documents\VISSTA`.
+| Computer | File |
+|---|---|
+| Windows | `VISSTA-0.3.2-win.zip` |
+| Mac with Apple chip (M1, M2, M3, M4) | `VISSTA-0.3.2-mac-AppleSilicon.zip` |
+| Older Mac with Intel chip | `VISSTA-0.3.2-mac-Intel.zip` |
 
-## 📖 Guide
+**Windows:** unzip, open the folder and double-click `VISSTA.exe`. If SmartScreen warns, click **More info → Run anyway**.
 
-[`VISSTA-guide-he.pdf`](VISSTA-guide-he.pdf) is a Hebrew guide to every screen and tab, with screenshots.
+**Mac:** unzip and drag `VISSTA.app` into **Applications**. The first time, macOS blocks it because it isn't signed by an Apple developer account yet: open **System Settings → Privacy & Security** and click **Open Anyway** (or run `xattr -cr /Applications/VISSTA.app` in Terminal).
+
+Sign in with a sample examiner: **Dr. Admin, PIN `1234`** or **Examiner, PIN `0000`**. The app works without internet.
+
+## 📄 Documents
+
+- [`docs/`](docs/): the instructors' manual in Hebrew and English, with the "[In the app]" lines filled in.
+- [`code/CHANGES.md`](code/CHANGES.md): what changed in each version, in English and Hebrew.
 
 ## 💻 Code
 
-The source code is in the [`code/`](code/) folder. See [`code/README.md`](code/README.md) for how to run and build it, how the code is organized, and how it splits into three modules (engine, data and scoring, examiner app).
+The source is in [`code/`](code/). See [`code/README.md`](code/README.md) for how to run and build it, where data is saved, and how the code splits into three modules.
 
 ```
 cd code
@@ -32,16 +39,15 @@ npm start
 
 <div dir="rtl">
 
-## הורדת האפליקציה (Windows)
+## הורדת האפליקציה
 
-**[להורדת VISSTA מ-Google Drive](https://drive.google.com/drive/folders/1H9IfkOpUnrAK3PfKNtx67LwtCsfqeJwE?usp=sharing)**
+**[הגרסה האחרונה: להורדה כאן](https://github.com/hamoodali2252/vista-project-/releases/latest)**
 
-1. מורידים את קובץ ה-zip של האפליקציה מתיקיית ה-Drive. אם Google אומר שהקובץ גדול מדי לסריקת וירוסים, לוחצים **Download anyway**.
-2. פותחים את ה-zip בכל מקום במחשב.
-3. נכנסים לתיקייה שנפתחה ולוחצים פעמיים על **`VISSTA.exe`**. לא צריך להתקין כלום.
-4. אם Windows מזהיר על מפרסם לא מוכר, לוחצים **מידע נוסף** ואז **הפעל בכל זאת**.
-5. נכנסים עם בודק לדוגמה: **Dr. Admin, קוד `1234`**, או **Examiner, קוד `0000`**.
+תחת **Assets** בוחרים את הקובץ המתאים: `win` ל-Windows, `mac-AppleSilicon` ל-Mac עם שבב M, `mac-Intel` ל-Mac ישן.
 
-המדריך המלא בעברית: [`VISSTA-guide-he.pdf`](VISSTA-guide-he.pdf). הקוד נמצא בתיקייה [`code/`](code/).
+- **Windows:** פותחים את ה-zip ולוחצים פעמיים על `VISSTA.exe`. אם מופיעה אזהרה: **מידע נוסף ← הפעל בכל זאת**.
+- **Mac:** פותחים את ה-zip וגוררים את `VISSTA.app` לתיקיית **Applications**. בפעם הראשונה: **הגדרות מערכת ← פרטיות ואבטחה ← לפתוח בכל זאת**.
+
+כניסה עם בודק לדוגמה: **Dr. Admin, קוד `1234`**. המדריכים בעברית ובאנגלית נמצאים בתיקייה [`docs/`](docs/).
 
 </div>
